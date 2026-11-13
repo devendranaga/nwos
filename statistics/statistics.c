@@ -72,6 +72,16 @@ void netos_statistics_inc_rx(void *stat_ptr)
     atomic_fetch_add_explicit(&stat->ingress.n_rx, 1, memory_order_relaxed);
 }
 
+void netos_statistics_inc_rx_errors(void *stat_ptr)
+{
+    netos_statistics_t *stat = stat_ptr;
+
+    // incrementing via memory_order_relaxed manner does not create
+    // problem when a cli is used to fetch these because the fetches
+    // are atomic and the value does not have to be an instantaneous value.
+    atomic_fetch_add_explicit(&stat->ingress.n_errors, 1, memory_order_relaxed);
+}
+
 void netos_statistics_inc_tx(void *stat_ptr)
 {
     netos_statistics_t *stat = stat_ptr;

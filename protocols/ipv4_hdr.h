@@ -13,6 +13,8 @@ extern "C" {
 #define NETOS_IPV4_HDR_LEN_MAX      60
 #define NETOS_IPV4_TTL_DEFAULT      64
 
+#define NETOS_IPV4_IS_BROADCAST_ADDR(__addr) ((__addr) == 0xFFFFFFFFu)
+
 /**
  * @brief - Defines IPv4 Flags.
  */

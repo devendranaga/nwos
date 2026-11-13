@@ -22,6 +22,8 @@ void netos_statistics_inc_dropped_no_bufs(void *stat_ptr);
 
 void netos_statistics_inc_rx(void *stat_ptr);
 
+void netos_statistics_inc_rx_errors(void *stat_ptr);
+
 void netos_statistics_inc_tx(void *stat_ptr);
 
 void netos_statistics_inc_sp_tx(void *stat_ptr);

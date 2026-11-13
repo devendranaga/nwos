@@ -7,6 +7,7 @@
 typedef struct netos_statistics_ingress {
     _Atomic uint64_t n_dropped_no_bufs;
     _Atomic uint64_t n_rx;
+    _Atomic uint64_t n_errors;
     _Atomic uint64_t n_arp_rx;
     _Atomic uint64_t n_arp_unmatched_mac_;
     _Atomic uint64_t n_ipv4_rx;

@@ -71,8 +71,8 @@ netos_icmp_decode_echo_reply(netos_icmp_hdr_t *icmp_hdr,
 }
 
 static netos_status_t
-netos_icmp_decode_dest_unreachable_common(netos_icmp_hdr_t *icmp_hdr,
-                                          pkt_buffer_t *pkt_buf)
+netos_icmp_decode_dest_unreachable(netos_icmp_hdr_t *icmp_hdr,
+                                   pkt_buffer_t *pkt_buf)
 {
     if (pkt_buffer_has_short_rx_len(pkt_buf, NETOS_ICMP_DEST_UNREACH_LEN)) {
         NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
@@ -87,6 +87,28 @@ netos_icmp_decode_dest_unreachable_common(netos_icmp_hdr_t *icmp_hdr,
     // set the pointer ip header + 64 bits of datagram
     if (icmp_hdr->dest_unreach.data_len != 0) {
         icmp_hdr->dest_unreach.data = &pkt_buf->buffer[pkt_buf->offset];
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t
+netos_icmp_decode_redirect(netos_icmp_hdr_t *icmp_hdr,
+                           pkt_buffer_t *pkt_buf)
+{
+    if (pkt_buffer_has_short_rx_len(pkt_buf, NETOS_ICMP_REDIRECT_LEN)) {
+        NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
+                                   NETOS_EVENT_TYPE_DENY,
+                                   NETOS_EVENT_DESC_ICMP_SHORT_REDIRECT);
+        return NETOS_STATUS_ICMP_MALFORMED_PKT;
+    }
+
+    pkt_buffer_decode_4_bytes(pkt_buf, &icmp_hdr->redirect.gw_addr);
+    icmp_hdr->redirect.data_len = pkt_buffer_remaining_rx_len(pkt_buf);
+
+    // set the pointer ip header + 64 bits of datagram
+    if (icmp_hdr->redirect.data_len != 0) {
+        icmp_hdr->redirect.data = &pkt_buf->buffer[pkt_buf->offset];
     }
 
     return NETOS_STATUS_SUCCESS;
@@ -268,7 +290,6 @@ netos_icmp_decode_source_quench(netos_icmp_hdr_t *icmp_hdr,
 */
 static const struct {
     uint8_t         type;
-    uint8_t         code;
     netos_status_t  (*encode)(netos_icmp_hdr_t *icmp_hdr,
                               pkt_buffer_t *pkt_buf);
     netos_status_t  (*decode)(netos_icmp_hdr_t *icmp_hdr,
@@ -276,61 +297,41 @@ static const struct {
 } netos_icmp_callbacks[] = {
     {
         NETOS_ICMP_TYPE_DEST_UNREACH,
-        NETOS_ICMP_CODE_NW_UNREACH,
         NULL,
-        netos_icmp_decode_dest_unreachable_common,
+        netos_icmp_decode_dest_unreachable,
     },
     {
-        NETOS_ICMP_TYPE_DEST_UNREACH,
-        NETOS_ICMP_CODE_HOST_UNREACH,
+        NETOS_ICMP_TYPE_REDIRECT,
         NULL,
-        netos_icmp_decode_dest_unreachable_common,
-    },
-    {
-        NETOS_ICMP_TYPE_DEST_UNREACH,
-        NETOS_ICMP_CODE_PROT_UNREACH,
-        NULL,
-        netos_icmp_decode_dest_unreachable_common,
+        netos_icmp_decode_redirect,
     },
     {
         NETOS_ICMP_TYPE_ECHO_REQ,
-        NETOS_ICMP_CODE_ECHO_REQ,
         netos_icmp_encode_echo_request,
         netos_icmp_decode_echo_request
     },
     {
         NETOS_ICMP_TYPE_ECHO_REPLY,
-        NETOS_ICMP_CODE_ECHO_REPLY,
         netos_icmp_encode_echo_reply,
         netos_icmp_decode_echo_reply
     },
     {
         NETOS_ICMP_TYPE_TIME_EXCEEDED,
-        NETOS_ICMP_CODE_TTL_EXCEEDED_IN_TRANSIT,
-        NULL,
-        netos_icmp_decode_time_exceeded
-    },
-    {
-        NETOS_ICMP_TYPE_TIME_EXCEEDED,
-        NETOS_ICMP_CODE_FRAG_REASM_TIME_EXCEEDED,
         NULL,
         netos_icmp_decode_time_exceeded
     },
     {
         NETOS_ICMP_TYPE_SOURCE_QUENCH,
-        NETOS_ICMP_CODE_SOURCE_QUENCH,
         NULL,
         netos_icmp_decode_source_quench
     },
     {
         NETOS_ICMP_TYPE_TIMESTAMP_REQ,
-        NETOS_ICMP_CODE_TIMESTAMP_REQ,
         netos_icmp_encode_timestamp_req,
         netos_icmp_decode_timestamp_req
     },
     {
         NETOS_ICMP_TYPE_TIMESTAMP_REPLY,
-        NETOS_ICMP_CODE_TIMESTAMP_REPLY,
         netos_icmp_encode_timestamp_reply,
         netos_icmp_decode_timestamp_reply
     },
@@ -357,11 +358,10 @@ netos_status_t netos_icmp_decode(netos_icmp_hdr_t *icmp_hdr, pkt_buffer_t *pkt_b
     pkt_buffer_decode_2_bytes(pkt_buf, &icmp_hdr->checksum);
 
     /**
-     * match type and code in the list of supported callbacks and call them.
+     * match type in the list of supported callbacks and call them.
      */
     for (i = 0; i < NETOS_SIZEOF_ARRAY(netos_icmp_callbacks); i ++) {
         if ((icmp_hdr->type == netos_icmp_callbacks[i].type) &&
-            (icmp_hdr->code == netos_icmp_callbacks[i].code) &&
             (netos_icmp_callbacks[i].decode)) {
             ret = netos_icmp_callbacks[i].decode(icmp_hdr, pkt_buf);
             if (ret != NETOS_STATUS_SUCCESS) {
@@ -401,11 +401,10 @@ netos_status_t netos_icmp_encode(netos_icmp_hdr_t *icmp_hdr, pkt_buffer_t *pkt_b
     start_off = pkt_buf->offset;
 
     /**
-     * match type and code and call the encode callback.
+     * match type and call the encode callback.
      */
     for (i = 0; i < NETOS_SIZEOF_ARRAY(netos_icmp_callbacks); i ++) {
         if ((icmp_hdr->type == netos_icmp_callbacks[i].type) &&
-            (icmp_hdr->code == netos_icmp_callbacks[i].code) &&
             (netos_icmp_callbacks[i].encode)) {
             break;
         }

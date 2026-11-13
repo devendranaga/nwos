@@ -37,7 +37,9 @@ err:
 
 static void netos_icmp_do_reply(netos_icmp_ctx_t *icmp_ctx,
                                 netos_packet_data_t *parsed_data,
-                                pkt_buffer_t *pkt_buf)
+                                pkt_buffer_t *pkt_buf,
+                                uint8_t type,
+                                uint8_t code)
 {
     netos_icmp_hdr_t *icmp_h;
     netos_icmp_hdr_t reply;
@@ -80,9 +82,32 @@ static void netos_icmp_do_reply(netos_icmp_ctx_t *icmp_ctx,
 
     icmp_h = &parsed_data->l4.icmp_hdr;
 
-    NETOS_ICMP_ECHO_REPLY_DEFAULTS(reply,
-                                   icmp_h->echo_req.identifier,
-                                   icmp_h->echo_req.seq_no);
+    if (icmp_h->type == NETOS_ICMP_TYPE_ECHO_REQ) {
+        NETOS_ICMP_SET_REPLY(reply,
+                             icmp_h->echo_req.identifier,
+                             icmp_h->echo_req.seq_no,
+                             type,
+                             code);
+    } else if (icmp_h->type == NETOS_ICMP_TYPE_TIMESTAMP_REQ) {
+        struct timespec ts;
+        uint32_t ts_msec;
+
+        clock_gettime(CLOCK_REALTIME, &ts);
+
+        NETOS_ICMP_SET_REPLY(reply,
+                             icmp_h->ts_req.identifier,
+                             icmp_h->ts_req.seq_no,
+                             type,
+                             code);
+
+        ts_msec = (ts.tv_sec * 1000u) + (ts.tv_nsec / 1000000ull);
+        NETOS_ICMP_TIMESTAMP_REPLY(reply,
+                                   icmp_h->ts_req.identifier,
+                                   icmp_h->ts_req.seq_no,
+                                   icmp_h->ts_req.originate_ts,
+                                   ts_msec,
+                                   ts_msec);
+    }
 
     reply.gen_checksum              = true;
     reply.type                      = NETOS_ICMP_TYPE_ECHO_REPLY;
@@ -116,6 +141,7 @@ void netos_icmp_rx(void *ctx,
     /* The checksum for icmp already verified in the decode. */
     ret = netos_icmp_decode(&parsed_data->l4.icmp_hdr, pkt_buf);
     if (ret != NETOS_STATUS_SUCCESS) {
+        netos_statistics_inc_rx_errors(pkt_buf->in_intf->stats_ctx);
         netos_statistics_inc_n_icmp_rx_dec_errors(pkt_buf->in_intf->stats_ctx);
         return;
     }
@@ -126,24 +152,42 @@ void netos_icmp_rx(void *ctx,
 
     icmp_h = &parsed_data->l4.icmp_hdr;
 
-    // if its an ipv4 icmp echo request
-    // validate against the minimum data length of the echo request payload length
-    if (NETOS_ICMP_IS_ECHO_REQ(icmp_h) &&
-        NETOS_IS_IPV4_FRAME(parsed_data) &&
-        (icmp_h->echo_req.data_len >
-         icmp_ctx->config->protocol_config.icmp_config.echo_payload_len)) {
-        NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
-                                   NETOS_EVENT_TYPE_DENY,
-                                   NETOS_EVENT_DESC_ICMP_ECHO_DATA_LEN_INVAL);
-        return;
-    }
+    if (NETOS_IS_IPV4_FRAME(parsed_data)) {
+        if (NETOS_ICMP_IS_ECHO_REQ(icmp_h)) {
+            // if its an ipv4 icmp echo request
+            // validate against the minimum data length of the echo request payload length
+            if (icmp_h->echo_req.data_len >
+                icmp_ctx->config->protocol_config.icmp_config.echo_payload_len) {
+                NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
+                                           NETOS_EVENT_TYPE_DENY,
+                                           NETOS_EVENT_DESC_ICMP_ECHO_DATA_LEN_INVAL);
+                return;
+            }
 
-    // the frame is an IPv4 echo request and that the
-    // target address match our ingress interface.
-    if (NETOS_ICMP_IS_ECHO_REQ(icmp_h) &&
-        NETOS_IS_IPV4_FRAME(parsed_data) &&
-        (parsed_data->l3.ipv4_hdr.dst_ipaddr == pkt_buf->in_intf->ipaddr)) {
-        netos_icmp_do_reply(ctx, parsed_data, pkt_buf);
+            if (NETOS_IPV4_IS_BROADCAST_ADDR(parsed_data->l3.ipv4_hdr.dst_ipaddr)) {
+                NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
+                                           NETOS_EVENT_TYPE_DENY,
+                                           NETOS_EVENT_DESC_ICMP_ECHO_FROM_BCAST_ADDR);
+            }
+
+            // the frame is an IPv4 echo request and that the
+            // target address match our ingress interface.
+            if (parsed_data->l3.ipv4_hdr.dst_ipaddr == pkt_buf->in_intf->ipaddr) {
+                netos_icmp_do_reply(ctx,
+                                    parsed_data,
+                                    pkt_buf,
+                                    NETOS_ICMP_TYPE_ECHO_REPLY,
+                                    NETOS_ICMP_CODE_ECHO_REPLY);
+            }
+        } else if (NETOS_ICMP_IS_TIMESTAMP_REQ(icmp_h)) {
+            if (parsed_data->l3.ipv4_hdr.dst_ipaddr == pkt_buf->in_intf->ipaddr) {
+                netos_icmp_do_reply(ctx,
+                                    parsed_data,
+                                    pkt_buf,
+                                    NETOS_ICMP_TYPE_TIMESTAMP_REPLY,
+                                    NETOS_ICMP_CODE_TIMESTAMP_REPLY);
+            }
+        }
     }
 }
 

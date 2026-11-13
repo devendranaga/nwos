@@ -13,6 +13,7 @@ extern "C" {
 // List of ICMP types
 #define NETOS_ICMP_TYPE_DEST_UNREACH                3
 #define NETOS_ICMP_TYPE_SOURCE_QUENCH               4
+#define NETOS_ICMP_TYPE_REDIRECT                    5
 #define NETOS_ICMP_TYPE_ECHO_REQ                    8
 #define NETOS_ICMP_TYPE_ECHO_REPLY                  0
 #define NETOS_ICMP_TYPE_TIME_EXCEEDED               11
@@ -30,6 +31,11 @@ extern "C" {
 #define NETOS_ICMP_CODE_TTL_EXCEEDED_IN_TRANSIT     0
 #define NETOS_ICMP_CODE_FRAG_REASM_TIME_EXCEEDED    1
 #define NETOS_ICMP_CODE_SOURCE_QUENCH               0
+#define NETOS_ICMP_CODE_FRAG_NEEDED                 0
+#define NETOS_ICMP_CODE_REDIRECT_NW                 1
+#define NETOS_ICMP_CODE_REDIRECT_HOST               2
+#define NETOS_ICMP_CODE_REDIRECT_TOS_NW             3
+#define NETOS_ICMP_CODE_REDIRECT_TOS_HOST           4
 
 // ICMP Macro defines
 #define NETOS_ICMP_HDR_LEN                          4
@@ -39,9 +45,13 @@ extern "C" {
 #define NETOS_ICMP_DEST_UNREACH_LEN                 4
 #define NETOS_ICMP_TIME_EXCEEDED_LEN                4
 #define NETOS_ICMP_SOURCE_QUENCH_LEN                4
+#define NETOS_ICMP_REDIRECT_LEN                     4
 
 #define NETOS_ICMP_IS_ECHO_REQ(__icmp) (((__icmp)->type == NETOS_ICMP_TYPE_ECHO_REQ) &&\
                                         ((__icmp)->code == NETOS_ICMP_CODE_ECHO_REQ))
+
+#define NETOS_ICMP_IS_TIMESTAMP_REQ(__icmp) (((__icmp)->type == NETOS_ICMP_TYPE_TIMESTAMP_REQ) &&\
+                                             ((__icmp)->code == NETOS_ICMP_CODE_TIMESTAMP_REQ))
 
 /**
  * @brief - ICMP echo.
@@ -82,6 +92,12 @@ typedef struct {
     uint32_t    data_len;
 } netos_icmp_source_quench_t;
 
+typedef struct {
+    uint32_t    gw_addr;
+    uint8_t     *data;
+    uint32_t    data_len;
+} netos_icmp_redirect_t;
+
 /**
  * @brief - Defines ICMP protocol.
  */
@@ -95,6 +111,7 @@ typedef struct {
         netos_dest_unreachable_t    dest_unreach;
         netos_icmp_echo_t           echo_req;
         netos_icmp_echo_t           echo_reply;
+        netos_icmp_redirect_t       redirect;
         netos_icmp_timestamp_t      ts_req;
         netos_icmp_timestamp_t      ts_reply;
         netos_icmp_time_exceeded_t  time_exceeded;
@@ -125,13 +142,27 @@ typedef struct {
  * @param [in] __id - ICMP id.
  * @param [in] __seq_no - ICMP seq no.
  */
-#define NETOS_ICMP_ECHO_REPLY_DEFAULTS(__icmp_hdr, __id, __seq_no) do {\
-    (__icmp_hdr).gen_checksum               = false;\
-    (__icmp_hdr).type                       = NETOS_ICMP_TYPE_ECHO_REPLY;\
-    (__icmp_hdr).code                       = NETOS_ICMP_CODE_ECHO_REPLY;\
-    (__icmp_hdr).checksum                   = 0;\
+#define NETOS_ICMP_ECHO_REPLY(__icmp_hdr, __id, __seq_no) do {\
     (__icmp_hdr).echo_reply.identifier      = __id;\
     (__icmp_hdr).echo_reply.seq_no          = __seq_no;\
+} while (0)
+
+#define NETOS_ICMP_TIMESTAMP_REPLY(__icmp_hdr, __id, __seq_no, __originate_ts, __receive_ts, __transmit_ts) do {\
+    (__icmp_hdr).ts_reply.identifier        = __id;\
+    (__icmp_hdr).ts_reply.seq_no            = __seq_no;\
+    (__icmp_hdr).ts_reply.originate_ts      = __originate_ts;\
+    (__icmp_hdr).ts_reply.receive_ts        = __receive_ts;\
+    (__icmp_hdr).ts_reply.transmit_ts       = __transmit_ts;\
+} while (0)
+
+#define NETOS_ICMP_SET_REPLY(__icmp_hdr, __id, __seq_no, __type, __code) do {\
+    (__icmp_hdr).gen_checksum               = false;\
+    (__icmp_hdr).type                       = __type;\
+    (__icmp_hdr).code                       = __code; \
+    (__icmp_hdr).checksum                   = 0;\
+    if (__type == NETOS_ICMP_TYPE_ECHO_REPLY) {\
+        NETOS_ICMP_ECHO_REPLY(__icmp_hdr, __id, __seq_no);\
+    }\
 } while (0)
 
 /**
