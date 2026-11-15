@@ -575,6 +575,9 @@ int main(int argc, char **argv)
     // deinitialize the GCD
     netos_gcd_deinit(ctx->gcd_ctx);
 
+    // deinitialize ATU
+    netos_swt_atu_deinit();
+
     free(ctx);
 
     return ret;

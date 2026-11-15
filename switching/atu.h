@@ -39,5 +39,7 @@ netos_status_t netos_swt_atu_entry_add(uint8_t *mac, void *if_ptr, netos_atu_vla
 
 void *netos_swt_atu_get_egress_if(uint8_t *mac, uint16_t vlan_id);
 
+void netos_swt_atu_deinit();
+
 #endif
 
