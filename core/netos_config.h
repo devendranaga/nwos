@@ -34,6 +34,7 @@ typedef struct netos_ipv4_config {
 
 typedef struct netos_icmp_config {
     uint32_t echo_payload_len;
+    bool ignore_all_echo_req;
 } netos_icmp_config_t;
 
 typedef struct netos_udp_config {
@@ -59,7 +60,7 @@ typedef struct netos_egress_bfifo {
 } netos_egress_bfifo_t;
 
 typedef struct netos_egress_rr_config {
-    uint8_t weights[8];
+    uint32_t weights[8];
 } netos_egress_rr_config_t;
 
 typedef struct netos_egress_control {

@@ -27,7 +27,7 @@ typedef struct netos_egress_rr_mgr {
 } netos_egress_rr_mgr_t;
 
 netos_status_t netos_egress_rr_init(netos_egress_rr_mgr_t *sp,
-                                    uint8_t *weights,
+                                    uint32_t *weights,
                                     uint32_t len);
 
 void netos_egress_rr_enque(void *ctx,

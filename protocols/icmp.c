@@ -153,7 +153,8 @@ void netos_icmp_rx(void *ctx,
     icmp_h = &parsed_data->l4.icmp_hdr;
 
     if (NETOS_IS_IPV4_FRAME(parsed_data)) {
-        if (NETOS_ICMP_IS_ECHO_REQ(icmp_h)) {
+        if (NETOS_ICMP_IS_ECHO_REQ(icmp_h) &&
+            (icmp_ctx->config->protocol_config.icmp_config.ignore_all_echo_req == false)) {
             // if its an ipv4 icmp echo request
             // validate against the minimum data length of the echo request payload length
             if (icmp_h->echo_req.data_len >

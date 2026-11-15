@@ -200,12 +200,21 @@ netos_config_get_icmp_echo_payload_len(netos_config_t *config,
                                 doc, node);
 }
 
+static netos_status_t
+netos_config_get_ignore_all_echo_req(netos_config_t *config,
+                                     xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_bool(&config->protocol_config.icmp_config.ignore_all_echo_req,
+                                 doc, node);
+}
+
 static const struct {
     const char      *name;
     netos_status_t  (*callback_fn)(netos_config_t *config,
                                    xmlDocPtr doc, xmlNode *node);
 } icmp_config_callbacks[] = {
-    { "min_echo_payload_len", netos_config_get_icmp_echo_payload_len }
+    { "min_echo_payload_len",       netos_config_get_icmp_echo_payload_len },
+    { "ignore_all_echo_requests",   netos_config_get_ignore_all_echo_req },
 };
 
 static netos_status_t
@@ -364,12 +373,114 @@ netos_config_parse_pfifo_config(netos_config_t *config,
     return NETOS_STATUS_SUCCESS;
 }
 
+static netos_status_t
+netos_config_get_queue1_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[0],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue2_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[1],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue3_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[2],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue4_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[3],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue5_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[4],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue6_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[5],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue7_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[6],
+                                doc, node);
+}
+
+static netos_status_t
+netos_config_get_queue8_weight(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_u32(&config->egress_ctrl.rr.weights[7],
+                                doc, node);
+}
+
+static const struct {
+    const char      *name;
+    netos_status_t  (*callback_fn)(netos_config_t *config,
+                                   xmlDocPtr doc, xmlNode *node);
+} wrr_config_callbacks[] = {
+    { "queue_1_weight", netos_config_get_queue1_weight },
+    { "queue_2_weight", netos_config_get_queue2_weight },
+    { "queue_3_weight", netos_config_get_queue3_weight },
+    { "queue_4_weight", netos_config_get_queue4_weight },
+    { "queue_5_weight", netos_config_get_queue5_weight },
+    { "queue_6_weight", netos_config_get_queue6_weight },
+    { "queue_7_weight", netos_config_get_queue7_weight },
+    { "queue_8_weight", netos_config_get_queue8_weight },
+};
+
+static netos_status_t
+netos_config_parse_wrr_config(netos_config_t *config,
+                              xmlDocPtr doc, xmlNode *node)
+{
+    xmlNode *node_ptr;
+    netos_status_t ret;
+
+    for (node_ptr = node->children; node_ptr; node_ptr = node_ptr->next) {
+        for (uint32_t i = 0; i < NETOS_SIZEOF_ARRAY(wrr_config_callbacks); i ++) {
+            if ((node_ptr->type == XML_ELEMENT_NODE) &&
+                (strcmp((const char *)node_ptr->name, wrr_config_callbacks[i].name) == 0)) {
+                ret = wrr_config_callbacks[i].callback_fn(config, doc, node_ptr);
+                if (ret != NETOS_STATUS_SUCCESS) {
+                    return ret;
+                }
+            }
+        }
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
 static const struct {
     const char      *name;
     netos_status_t  (*callback_fn)(netos_config_t *config,
                                    xmlDocPtr doc, xmlNode *node);
 } egress_config_callbacks[] = {
-    { "pfifo",    netos_config_parse_pfifo_config },
+    { "pfifo",      netos_config_parse_pfifo_config },
+    { "wrr",        netos_config_parse_wrr_config },
 };
 
 static netos_status_t
@@ -729,6 +840,8 @@ void netos_config_print(const netos_config_t *config)
     fprintf(stderr, "        icmp: {\n");
     fprintf(stderr, "            min_echo_payload_len: %d\n",
                     config->protocol_config.icmp_config.echo_payload_len);
+    fprintf(stderr, "            ignore_all_echo_req: %d\n",
+                    config->protocol_config.icmp_config.ignore_all_echo_req);
     fprintf(stderr, "        }\n");
     fprintf(stderr, "    }\n");
     fprintf(stderr, "    vlan_table: {\n");
@@ -746,6 +859,11 @@ void netos_config_print(const netos_config_t *config)
     fprintf(stderr, "        pfifo:{\n");
     fprintf(stderr, "            max_packets: %d\n",
                     config->egress_ctrl.pfifo.max_pkts);
+    fprintf(stderr, "        }\n");
+    fprintf(stderr, "        rr:{\n");
+    for (i = 0; i < 8; i ++) {
+        fprintf(stderr, "            queue1_weight[%d]: %d\n", i, config->egress_ctrl.rr.weights[i]);
+    }
     fprintf(stderr, "        }\n");
     fprintf(stderr, "    }\n");
     fprintf(stderr, "    logging: {\n");

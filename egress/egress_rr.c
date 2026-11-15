@@ -89,7 +89,7 @@ void *netos_egress_rr_tx_queue_thread(void *ctx)
     return NULL;
 }
 
-netos_status_t netos_egress_rr_init(netos_egress_rr_mgr_t *rr, uint8_t *weights, uint32_t len)
+netos_status_t netos_egress_rr_init(netos_egress_rr_mgr_t *rr, uint32_t *weights, uint32_t len)
 {
     uint32_t i;
     uint32_t j = 0;
