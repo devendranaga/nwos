@@ -14,6 +14,7 @@ typedef struct netos_egress_rr {
     pkt_buffer_t        *pkt_buf;
     pkt_buffer_t        *pkt_buf_last;
     uint32_t            weight;
+    uint32_t            cur_weight;
 } netos_egress_rr_t;
 
 typedef struct netos_egress_rr_mgr {

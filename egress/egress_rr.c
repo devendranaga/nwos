@@ -9,6 +9,30 @@
 #include "buffer_pool.h"
 #include "netos_log.h"
 
+static void __netos_egress_rr_tx_enqueue(netos_egress_rr_t *rr_item)
+{
+    pkt_buffer_t *pkt_buf;
+    uint32_t i = 0;
+
+    while (i < rr_item->cur_weight) {
+        pkt_buf = rr_item->pkt_buf;
+        if (pkt_buf) {
+            rr_item->pkt_buf = pkt_buf->next;
+            if (pkt_buf->out_intf) {
+                netos_raw_socket_tx(pkt_buf->out_intf, pkt_buf->buffer, pkt_buf->tx_len);
+                netos_statistics_inc_rr_tx(pkt_buf->out_intf->stats_ctx);
+                netos_statistics_inc_tx(pkt_buf->out_intf->stats_ctx);
+            }
+
+            netos_buffer_pool_put_buffer(pkt_buf->buffer_pool_ctx, pkt_buf);
+
+            i ++;
+        } else {
+            break;
+        }
+    }
+}
+
 void *netos_egress_rr_tx_queue_thread(void *ctx)
 {
     netos_egress_rr_mgr_t *rr = ctx;
@@ -62,23 +86,9 @@ void *netos_egress_rr_tx_queue_thread(void *ctx)
             //
             // for each rr queue item, transmit the packet.
             for (int i = NETOS_EGRESS_RR_MAX - 1; i >= 0; i --) {
-                netos_egress_rr_t *rr_item = &rr->rr[i];
-
-                if (rr_item->pkt_buf) {
-                    pkt_buffer_t *pkt_buf = rr_item->pkt_buf;
-
-                    // perform transmit of the packet
-                    rr_item->pkt_buf = pkt_buf->next;
-                    if (pkt_buf->out_intf) {
-                        netos_raw_socket_tx(pkt_buf->out_intf, pkt_buf->buffer, pkt_buf->tx_len);
-                        netos_statistics_inc_rr_tx(pkt_buf->out_intf->stats_ctx);
-                        netos_statistics_inc_tx(pkt_buf->out_intf->stats_ctx);
-                    }
-
-                    netos_buffer_pool_put_buffer(pkt_buf->buffer_pool_ctx, pkt_buf);
-                    if (rr_item->pkt_buf) {
-                        count ++;
-                    }
+                __netos_egress_rr_tx_enqueue(&rr->rr[i]);
+                if (rr->rr[i].pkt_buf) {
+                    count ++;
                 }
             }
         } while (count > 0);

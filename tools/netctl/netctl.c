@@ -154,6 +154,11 @@ static void netos_netctl_help_show()
     netos_log_info("\t egress_stats\t shows egress statistics on all interfaces\n");
 }
 
+static void netos_netctl_do_ping_req(netos_netctl_t *ctl, uint32_t command)
+{
+
+}
+
 static void netos_netctl_help_exit()
 {
     netos_log_info("\t exit this shell\n");
@@ -167,6 +172,7 @@ static struct netos_netctl_sub_commands {
     {"interfaces",      NETOS_NETCTL_GET_INTERFACES,    NULL},
     {"ingress_stats",   NETOS_NETCTL_GET_INGRESS_STATS, netos_netctl_rx_show_ingress_stats},
     {"egress_stats",    NETOS_NETCTL_GET_EGRESS_STATS,  netos_netctl_rx_show_egress_stats},
+    {"ping_req",        NETOS_NETCTL_DO_PING_REQ,       netos_netctl_do_ping_req},
 };
 
 static void netos_netctl_send_req(netos_netctl_t *ctl, uint32_t command)

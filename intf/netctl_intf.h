@@ -6,6 +6,8 @@
 #define NETOS_NETCTL_GET_INTERFACES         1
 #define NETOS_NETCTL_GET_INGRESS_STATS      2
 #define NETOS_NETCTL_GET_EGRESS_STATS       3
+#define NETOS_NETCTL_DO_PING_REQ            4
+
 #define NETOS_NETCTL_STATUS                 0xa0a0a0a0
 
 #define NETOS_NETCTL_INVAL_VERSION          1
