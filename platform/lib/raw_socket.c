@@ -133,6 +133,11 @@ int netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t dat
         return -1;
     }
 
+    // if its outgoing packet, do not receive it
+    if (lladdr.sll_pkttype == PACKET_OUTGOING) {
+        return -2;
+    }
+
     return ret;
 }
 

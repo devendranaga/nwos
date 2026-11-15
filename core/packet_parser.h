@@ -22,6 +22,7 @@
 typedef struct netos_packet_data {
     char                    *ifname;
     void                    *this_thread;
+    void                    *netos_config;
     netos_raw_socket_ctx_t  *raw;
     netos_eth_hdr_t         eh;
     netos_arp_hdr_t         arp_hdr;

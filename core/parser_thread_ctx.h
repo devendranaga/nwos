@@ -16,6 +16,7 @@ typedef struct netos_protocol_context {
 
 typedef struct netos_parser_thread {
     bool                        term_signalled;
+    void                        *netos_config;
     char                        *ifname;
     netos_raw_socket_ctx_t      *__counted_by(1) raw;
     pthread_t                   tid;

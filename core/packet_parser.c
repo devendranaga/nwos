@@ -1,11 +1,13 @@
 #include "pkt_buffer.h"
 #include "protocols.h"
+#include "atu.h"
 #include "arp.h"
 #include "ip.h"
 #include "packet_parser.h"
 #include "parser_thread_ctx.h"
 #include "ethertypes.h"
 #include "statistics_ctx.h"
+#include "netos_config.h"
 #include "netos_log.h"
 #include "netos_status.h"
 #include "netos_config.h"
@@ -16,9 +18,11 @@
 netos_status_t netos_parse_frame(pkt_buffer_t *pkt_buf,
                                  netos_packet_data_t *parsed_data)
 {
+    netos_config_t *config = parsed_data->netos_config;
     netos_status_t ret = NETOS_STATUS_SUCCESS;
     uint16_t ethertype = 0;
     uint32_t i = 0;
+    uint16_t vlan_id = 0;
 
     parsed_data->has_l2_protocol = false;
 
@@ -45,11 +49,23 @@ check_ethertype:
             ethertype = parsed_data->vlan_hdr[i].ethertype;
             i ++;
 
+            if (vlan_id == 0) {
+                vlan_id = parsed_data->vlan_hdr[0].vlan_id;
+            }
             goto check_ethertype;
         }
     }
 
     parsed_data->n_vlans = i;
+
+    // forwarding is only valid for more than one interface
+    if (config->n_if_config > 1) {
+        // add an ATU entry
+        netos_swt_atu_entry_add(parsed_data->eh.src,
+                                pkt_buf->in_intf,
+                                NETOS_ATU_VLAN_MODE_NONE,
+                                vlan_id);
+    }
 
     if (ethertype == NETOS_ETHERTYPE_MACSEC) {
         ret = netos_macsec_decode(&parsed_data->macsec_hdr, pkt_buf);

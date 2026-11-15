@@ -10,6 +10,7 @@
 #include "macsec.h"
 #include "ip.h"
 #include "netos_log.h"
+#include "atu.h"
 #include "rules_config.h"
 #include "netos_config.h"
 #include "ctrl_intf.h"
@@ -68,7 +69,7 @@ static void *netos_intf_rx_callback(void *cbdata)
 
         ret = netos_raw_socket_rx(intf->raw, rx_buf->buffer, sizeof(rx_buf->buffer));
         if (ret <= 0) {
-            // receive failed, give back the buffer to the pool
+            // receive invalid or the outoging packet is received, give back the buffer to the pool
             netos_buffer_pool_put_buffer(intf->parser_thr->rx_pool, rx_buf);
             continue;
         }
@@ -169,6 +170,7 @@ static void *netos_intf_parse_callback(void *cbdata)
 
             netos_parsed_frame_init(&parse_thr->protocol_ctx.parsed_data);
             parse_thr->protocol_ctx.parsed_data.this_thread = parse_thr;
+            parse_thr->protocol_ctx.parsed_data.netos_config = parse_thr->netos_config;
 
             // parse the frame
             ret = netos_parse_frame(pkt, &parse_thr->protocol_ctx.parsed_data);
@@ -281,6 +283,8 @@ static netos_intf_t *netos_initialize_interface(network_if_config_t *intf_config
     netos_log_info("Initialize egress controller ok\n");
 
     intf->next = NULL;
+
+    intf->parser_thr->netos_config = config;
 
     // create parse thread
     ret = netos_pthread_create(&intf->parser_thr->tid, 1, netos_intf_parse_callback, intf->parser_thr);
@@ -504,6 +508,9 @@ int main(int argc, char **argv)
     }
 
     netos_log_info("Config parse ok\n");
+
+    // initialize ATU
+    netos_swt_atu_init(&ctx->config);
 
     // initialize event manager
     ret = netos_event_mgr_init(ctx->gcd_ctx, &ctx->config);
