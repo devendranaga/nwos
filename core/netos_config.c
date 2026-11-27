@@ -566,7 +566,92 @@ static netos_status_t
 netos_config_parse_rule_file(netos_config_t *config,
                              xmlDocPtr doc, xmlNode *node)
 {
-    return netos_config_get_string(&config->rule_file, doc, node);
+    return netos_config_get_string(&config->fw_config.rule_file, doc, node);
+}
+
+static netos_status_t
+netos_config_parse_firewall_mode_enable(netos_config_t *config,
+                                        xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_bool(&config->fw_config.enable, doc, node);
+}
+
+static const struct {
+    const char      *name;
+    netos_status_t  (*callback_fn)(netos_config_t *config,
+                                   xmlDocPtr doc, xmlNode *node);
+} firewall_mode_callbacks[] = {
+    { "enable",     netos_config_parse_firewall_mode_enable },
+    { "rule_file",  netos_config_parse_rule_file },
+};
+
+static netos_status_t
+netos_config_parse_firewall_mode(netos_config_t *config,
+                                 xmlDocPtr doc, xmlNode *node)
+{
+    xmlNode *node_ptr;
+    netos_status_t ret;
+
+    for (node_ptr = node->children; node_ptr; node_ptr = node_ptr->next) {
+        for (uint32_t i = 0; i < NETOS_SIZEOF_ARRAY(firewall_mode_callbacks); i ++) {
+            if ((node_ptr->type == XML_ELEMENT_NODE) &&
+                (strcmp((const char *)node_ptr->name,
+                        firewall_mode_callbacks[i].name) == 0)) {
+                ret = firewall_mode_callbacks[i].callback_fn(config, doc, node_ptr);
+                if (ret != NETOS_STATUS_SUCCESS) {
+                    return ret;
+                }
+            }
+        }
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t
+netos_config_parse_mirror_enable(netos_config_t *config,
+                                 xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_bool(&config->mirror_config.enable, doc, node);
+}
+
+static netos_status_t
+netos_config_parse_mirror_ifname(netos_config_t *config,
+                                 xmlDocPtr doc, xmlNode *node)
+{
+    return netos_config_get_string(&config->mirror_config.mirror_ifname, doc, node);
+}
+
+static const struct {
+    const char      *name;
+    netos_status_t  (*callback_fn)(netos_config_t *config,
+                                   xmlDocPtr doc, xmlNode *node);
+} mirror_callbacks[] = {
+    { "mirror_enable",      netos_config_parse_mirror_enable },
+    { "mirror_ifname",      netos_config_parse_mirror_ifname },
+};
+
+static netos_status_t
+netos_config_parse_mirror_config(netos_config_t *config,
+                                 xmlDocPtr doc, xmlNode *node)
+{
+    xmlNode *node_ptr;
+    netos_status_t ret;
+
+    for (node_ptr = node->children; node_ptr; node_ptr = node_ptr->next) {
+        for (uint32_t i = 0; i < NETOS_SIZEOF_ARRAY(mirror_callbacks); i ++) {
+            if ((node_ptr->type == XML_ELEMENT_NODE) &&
+                (strcmp((const char *)node_ptr->name,
+                        mirror_callbacks[i].name) == 0)) {
+                ret = mirror_callbacks[i].callback_fn(config, doc, node_ptr);
+                if (ret != NETOS_STATUS_SUCCESS) {
+                    return ret;
+                }
+            }
+        }
+    }
+
+    return NETOS_STATUS_SUCCESS;
 }
 
 static netos_status_t
@@ -728,9 +813,10 @@ static const struct {
     { "interface_list",         netos_config_parse_interface_config },
     { "rx_buffer_pool_size",    netos_config_parse_rx_buffer_pool_size },
     { "protocols",              netos_config_parse_protocol_config },
+    { "mirror",                 netos_config_parse_mirror_config },
     { "egress_control",         netos_config_parse_egress_config },
     { "events",                 netos_config_parse_event_config },
-    { "rule_file",              netos_config_parse_rule_file },
+    { "firewall_mode",          netos_config_parse_firewall_mode },
     { "vlan_table",             netos_config_parse_vlan_table },
     { "logging",                netos_config_parse_logging },
 };
@@ -760,7 +846,7 @@ netos_config_parse_config_callbacks(netos_config_t *config,
 }
 
 #define NETOS_CONFIG_CLEAR(__config) do {\
-    __config->rule_file = NULL;\
+    __config->fw_config.rule_file = NULL;\
     __config->vlan_table_config.entries = NULL;\
 } while (0)
 
@@ -855,6 +941,14 @@ void netos_config_print(const netos_config_t *config)
         fprintf(stderr, "        }\n");
     }
     fprintf(stderr, "    }\n");
+    fprintf(stderr, "    mirror: {\n");
+    fprintf(stderr, "        mirror_enable: %d\n", config->mirror_config.enable);
+    if (config->mirror_config.mirror_ifname) {
+        fprintf(stderr, "        mirror_ifname: %s\n", config->mirror_config.mirror_ifname);
+    } else {
+        fprintf(stderr, "        mirror_ifname: NULL\n");
+    }
+    fprintf(stderr, "    }\n");
     fprintf(stderr, "    egress_control: {\n");
     fprintf(stderr, "        pfifo:{\n");
     fprintf(stderr, "            max_packets: %d\n",
@@ -870,10 +964,12 @@ void netos_config_print(const netos_config_t *config)
     fprintf(stderr, "        enable_syslog: %s\n",
                     config->log_config.enable_syslog ? "True": "False");
     fprintf(stderr, "    }\n");
-    fprintf(stderr, " }\n");
-    if (config->rule_file) {
-        fprintf(stderr, "    rule_file: %s\n", config->rule_file);
+    fprintf(stderr, "    firewall_mode: {\n");
+    fprintf(stderr, "        enable: %d\n", config->fw_config.enable);
+    if (config->fw_config.rule_file) {
+        fprintf(stderr, "        rule_file: %s\n", config->fw_config.rule_file);
     }
+    fprintf(stderr, "    }\n");
     fprintf(stderr, "}\n");
 }
 

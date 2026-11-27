@@ -80,16 +80,11 @@ netos_status_t netos_swt_atu_entry_add(uint8_t *mac,
     return ret;
 }
 
-static netos_atu_entry_t *netos_swt_atu_lookup(uint8_t *mac, uint16_t vlan_id)
-{
-    return NULL;
-}
-
 void *netos_swt_atu_get_egress_if(uint8_t *mac, uint16_t vlan_id)
 {
     netos_atu_entry_t *entry;
 
-    entry = netos_swt_atu_lookup(mac, vlan_id);
+    entry = netos_hash_item_find(ctx->atu_list, mac);
     if (!entry) {
         return NULL;
     }

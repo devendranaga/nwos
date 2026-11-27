@@ -77,16 +77,62 @@ netos_crypto_verify_gmac(netos_crypto_ctx_t *ctx,
                          void *gmac_ctx,
                          netos_crypto_aes_gmac_params_t *params);
 
+/**
+ * @brief - Deinit the GMAC.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] gmac_ctx - GMAC context.
+ */
 void netos_crypto_deinit_gmac(netos_crypto_ctx_t *ctx, void *gmac_ctx);
 
+/**
+ * @brief - Initializes the GCM.
+ *
+ * @param [in] ctx - crypto context.
+ *
+ * @return Returns the gcm crypto context on success and NULL on failure.
+ */
 void *netos_crypto_init_gcm(netos_crypto_ctx_t *ctx);
 
+/**
+ * @brief - Set the GCM key.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] gcm_ctx - GCM context.
+ * @param [in] key - crypto key.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
 netos_status_t netos_crypto_set_gcm_key(netos_crypto_ctx_t *ctx, void *gcm_ctx, netos_crypto_key_t *key);
 
+/**
+ * @brief - Encrypt the content using GCM.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] gcm_ctx - GCM context.
+ * @param [in] params - GCM params.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
 netos_status_t netos_crypto_encrypt_gcm(netos_crypto_ctx_t *ctx, void *gcm_ctx, netos_crypto_aes_gcm_params_t *params);
 
+/**
+ * @brief - Decrypt the content using GCM.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] gcm_ctx - GCM context.
+ * @param [in] params - GCM params.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
 netos_status_t netos_crypto_decrypt_gcm(netos_crypto_ctx_t *ctx, void *gcm_ctx, netos_crypto_aes_gcm_params_t *params);
 
+/**
+ * @brief - Deinit the GCM.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] gcm_ctx - GCM context.
+ */
 void netos_crypto_deinit_gcm(netos_crypto_ctx_t *ctx, void *gcm_ctx);
 
 #if defined(__cplusplus)

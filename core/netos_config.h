@@ -103,8 +103,14 @@ typedef struct netos_event_config {
     char        *storage_file;
 } netos_event_config_t;
 
-typedef struct netos_mirror_config {
+typedef struct netos_firewall_mode {
+    bool        enable;
+    char        *rule_file;
+} netos_firewall_mode_t;
 
+typedef struct netos_mirror_config {
+    bool        enable;
+    char        *mirror_ifname;
 } netos_mirror_config_t;
 
 typedef struct netos_logging_config {
@@ -124,7 +130,8 @@ typedef struct netos_config {
     netos_macsec_secy_config_t  secy_config;
     netos_event_config_t        event_config;
     netos_logging_config_t      log_config;
-    char                        *rule_file;
+    netos_mirror_config_t       mirror_config;
+    netos_firewall_mode_t       fw_config;
 } netos_config_t;
 
 /**

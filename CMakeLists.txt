@@ -83,7 +83,8 @@ SET(PLATFORM_SRC
     ./logging/netos_log.c)
 
 set(CRYPTO_SRC
-    ./crypto/crypto_intf.c)
+    ./crypto/crypto_intf.c
+    ./crypto/lms.c)
 
 if(WITH_WOLFSSL)
     set(CRYPTO_SRC

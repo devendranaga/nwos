@@ -494,10 +494,12 @@ int main(int argc, char **argv)
     netos_log_init(&ctx->config);
 
     // parse the rules config
-    ret = netos_rule_config_parse(ctx->config.rule_file, &ctx->rules);
-    if (ret != NETOS_STATUS_SUCCESS) {
-        netos_log_error("Rule parse failure error : %x\n", ret);
-        return ret;
+    if (ctx->config.fw_config.enable) {
+        ret = netos_rule_config_parse(ctx->config.fw_config.rule_file, &ctx->rules);
+        if (ret != NETOS_STATUS_SUCCESS) {
+            netos_log_error("Rule parse failure error : %x\n", ret);
+            return ret;
+        }
     }
 
     // initialize the GCD context
@@ -566,7 +568,9 @@ int main(int argc, char **argv)
     netos_event_mgr_deinit();
 
     // freeup rules after all the users of rules are stopped
-    netos_rule_config_free(&ctx->rules);
+    if (ctx->config.fw_config.enable) {
+        netos_rule_config_free(&ctx->rules);
+    }
 
     // make sure first all the users of the statistics
     // are closed and then deinitialize statistics

@@ -5,6 +5,9 @@
 
 /**
  * @brief - Defines crypto interface.
+ *
+ * Every crypto layer that is written must implement these callback interface and
+ * expose this structure to the netos_crypto_intf_get_instance.
  */
 typedef struct {
     // GMAC params
