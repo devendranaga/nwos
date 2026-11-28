@@ -279,6 +279,13 @@ static void set_macsec_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("macsec");
 }
 
+static void set_macsec_key_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("macsec.key <keyfile in binary>\n"
+                                  "Ex: macsec.key macsec.bin\n");
+}
+
 static void set_macsec_key(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
@@ -287,9 +294,21 @@ static void set_macsec_key(struct pgen_token *tokens, uint32_t n_tokens)
     struct stat s;
     int res;
 
+    if ((n_tokens == 1) ||
+        (!strcmp(tokens[1].name, "help")) ||
+        (!strcmp(tokens[1].name, "?"))) {
+        set_macsec_key_help();
+        return;
+    }
+
     res = stat(tokens[1].name, &s);
     if (res != 0) {
         NETOS_PRINT_STD_ERROR_COLOR("cannot find <%s>\n", tokens[1].name);
+        return;
+    }
+
+    if ((s.st_size != 16) && (s.st_size != 32)) {
+        NETOS_PRINT_STD_ERROR_COLOR("invalid key length 16 or 32 bytes\n");
         return;
     }
 
@@ -308,7 +327,7 @@ static void set_macsec_key(struct pgen_token *tokens, uint32_t n_tokens)
     }
     fclose(key_fp);
 
-    if ((s.st_size != 16) && (s.st_size != 32)) {
+    if (s.st_size != res) {
         NETOS_PRINT_STD_ERROR_COLOR("key cannot be %ld, it must be either 16 or 32\n",
                                     s.st_size);
         return;
@@ -342,9 +361,6 @@ static void set_macsec_encrypt(struct pgen_token *tokens, uint32_t n_tokens)
 
     if (!strcmp(tokens[1].name, "on")) {
         pgen.macsec_hdr.tci_an.e = 1;
-        if (pgen.gcm_ctx) {
-            netos_crypto_deinit_gmac(pgen.crypto_ctx, pgen.gcm_ctx);
-        }
         pgen.gcm_ctx = netos_crypto_init_gcm(pgen.crypto_ctx);
     } else if (!strcmp(tokens[1].name, "off")) {
         pgen.macsec_hdr.tci_an.e = 0;
