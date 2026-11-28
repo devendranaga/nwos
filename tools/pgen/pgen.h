@@ -15,6 +15,13 @@
 #include "raw_socket.h"
 #include "crypto_ctx.h"
 
+typedef enum {
+    PGEN_PN_INC = 1,
+    PGEN_PN_FIXED,
+    PGEN_PN_DEC,
+    PGEN_PN_WRAP,
+} pgen_macsec_pn_mode_t;
+
 /**
  * @brief - Defines pgen context.
  */
@@ -37,6 +44,8 @@ struct pgen {
     bool                        macsec_enable;
     bool                        udp_enable;
     uint64_t                    ipg_ns;
+    pgen_macsec_pn_mode_t       pn_config_mode;
+    uint64_t                    pn_config_val;
     uint32_t                    n_frames;
     char                        *ifname;
     uint32_t                    len;

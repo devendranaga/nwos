@@ -202,6 +202,8 @@ static netos_status_t pgen_set_defaults()
         goto err;
     }
 
+    pgen.pn_config_val = 0;
+
     return NETOS_STATUS_SUCCESS;
 
 err:
@@ -541,6 +543,39 @@ static void set_macsec_sci(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.macsec_hdr.sci[5] = sci[5];
     pgen.macsec_hdr.sci[6] = sci[6];
     pgen.macsec_hdr.sci[7] = sci[7];
+}
+
+static void set_macsec_pn_mode_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("macsec.pn_mode <inc|fixed|dec|wrap> value\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("value is what used for incrementing, decrementing "
+                                  "or set a fixed value or wrapped\n");
+}
+
+static void set_macsec_pn_mode(struct pgen_token *tokens, uint32_t n_tokens)
+{
+    if ((n_tokens == 1) ||
+        (!strcmp(tokens[1].name, "help")) ||
+        (!strcmp(tokens[1].name, "?"))) {
+        set_macsec_pn_mode_help();
+        return;
+    }
+
+    if (!strcmp(tokens[1].name, "inc")) {
+        pgen.pn_config_mode = PGEN_PN_INC;
+    } else if (!strcmp(tokens[1].name, "fixed")) {
+        pgen.pn_config_mode = PGEN_PN_FIXED;
+    } else if (!strcmp(tokens[1].name, "dec")) {
+        pgen.pn_config_mode = PGEN_PN_DEC;
+    } else if (!strcmp(tokens[1].name, "wrap")) {
+        pgen.pn_config_mode = PGEN_PN_WRAP;
+    } else {
+        set_macsec_pn_mode_help();
+        return;
+    }
+
+    netos_get_u64_from_str(tokens[2].name, &pgen.pn_config_val);
 }
 
 static inline void set_macsec_an_help()
@@ -1423,8 +1458,16 @@ static void pgen_macsec_run()
     pkt_buffer_set_tx_len_default(&pkt_buf);
     netos_raw_socket_tx(pgen.raw, pkt_buf.buffer, pkt_buf.tx_len);
 
-    pgen.macsec_hdr.pn ++;
-    if (pgen.macsec_hdr.pn == 0) {
+    if ((pgen.pn_config_mode == PGEN_PN_INC) ||
+        (pgen.pn_config_mode == PGEN_PN_WRAP)) {
+        pgen.macsec_hdr.pn += pgen.pn_config_val;
+    } else if (pgen.pn_config_mode == PGEN_PN_DEC) {
+        pgen.macsec_hdr.pn -= pgen.pn_config_val;
+    } else if (pgen.pn_config_mode == PGEN_PN_FIXED) {
+        pgen.macsec_hdr.pn = pgen.pn_config_val;
+    }
+
+    if ((pgen.pn_config_mode != PGEN_PN_WRAP) && (pgen.macsec_hdr.pn == 0)) {
         pgen.macsec_hdr.pn = 1;
     }
 }
@@ -1752,6 +1795,7 @@ static const struct pgen_sub_command pgen_sub_command_macsec[] = {
     { MACSEC_V_CMD,         MACSEC_V_STR,           set_macsec_version },
     { MACSEC_AN_CMD,        MACSEC_AN_STR,          set_macsec_an },
     { MACSEC_SCI_CMD,       MACSEC_SCI_STR,         set_macsec_sci },
+    { MACSEC_PN_MODE_CMD,   MACSEC_PN_MODE_STR,     set_macsec_pn_mode },
 };
 
 static const struct {
