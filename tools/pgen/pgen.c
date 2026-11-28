@@ -497,6 +497,7 @@ static void set_macsec_version(struct pgen_token *tokens, uint32_t n_tokens)
     if ((val != 0) && (val != 1)) {
         NETOS_PRINT_STD_ERROR_COLOR(
                     "Invalid MACsec version <%d> - should be 1/0\n", val);
+        return;
     }
 
     pgen.macsec_hdr.tci_an.v = val;

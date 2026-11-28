@@ -20,6 +20,13 @@ netos_status_t netos_eth_decode(netos_eth_hdr_t *eh,
 
     pkt_buffer_decode_bytes(pkt_buf, eh->dst, NETOS_MACADDR_LEN);
     pkt_buffer_decode_bytes(pkt_buf, eh->src, NETOS_MACADDR_LEN);
+    // drop if src and dst are same
+    if (memcmp(eh->dst, eh->src, NETOS_MACADDR_LEN) == 0) {
+        NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
+                                   NETOS_EVENT_TYPE_DENY,
+                                   NETOS_EVENT_DESC_ETH_DST_SRC_ARE_SAME);
+        return NETOS_STATUS_ETH_MALFORMED_PKT;
+    }
     pkt_buffer_decode_2_bytes(pkt_buf, &eh->ethertype);
 
     return NETOS_STATUS_SUCCESS;

@@ -18,6 +18,7 @@ typedef enum {
 typedef enum {
     // Ethernet related events
     NETOS_EVENT_DESC_ETH_SHORT_HDR                      = 0x00000001,
+    NETOS_EVENT_DESC_ETH_DST_SRC_ARE_SAME               = 0x00000002,
 
     // ARP related events
     NETOS_EVENT_DESC_ARP_SHORT_HDR                      = 0x00001000,
