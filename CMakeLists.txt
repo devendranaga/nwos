@@ -84,7 +84,9 @@ SET(PLATFORM_SRC
 
 set(CRYPTO_SRC
     ./crypto/crypto_intf.c
-    ./crypto/lms.c)
+    ./crypto/lms.c
+    ./crypto/crypto_rng.c
+    ./crypto/crypto_rng_linux.c)
 
 if(WITH_WOLFSSL)
     set(CRYPTO_SRC

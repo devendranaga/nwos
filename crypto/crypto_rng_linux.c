@@ -1,5 +1,9 @@
 #include <stdint.h>
 #include <stdlib.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include "crypto_rng.h"
 #include "crypto_rng_linux.h"
 
@@ -33,7 +37,7 @@ err:
     return NULL;
 }
 
-int netos_crypto_rng_linux_read(void *ptr, uint8_t *data, uin32_t data_len)
+int netos_crypto_rng_linux_read(void *ptr, uint8_t *data, uint32_t data_len)
 {
     struct netos_crypto_linux *nc = ptr;
 
