@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdint.h>
 #include "netos_status.h"
 
 #define NETOS_LMS_I_LEN             16u
@@ -14,7 +15,7 @@ struct lms_priv_key {
 };
 
 struct lms_context {
-
+    struct lms_priv_key priv_key;
 };
 
 netos_status_t lms_generate_priv_key(const char *filename)
