@@ -196,6 +196,91 @@ static void netos_wolfssl_deinit_gcm(void *ctx)
     }
 }
 
+static void *netos_wolfssl_sha256_init(void)
+{
+    wc_Sha256 *sha_ctx;
+    int ret;
+
+    sha_ctx = calloc(1, sizeof(wc_Sha256));
+    if (!sha_ctx) {
+        return NULL;
+    }
+
+    ret = wc_InitSha256(sha_ctx);
+    if (ret != 0) {
+        goto err;
+    }
+
+    return sha_ctx;
+
+err:
+    if (sha_ctx) {
+        free(sha_ctx);
+    }
+
+    return NULL;
+}
+
+static netos_status_t netos_wolfssl_sha256_update(void *ctx, uint8_t *msg, uint32_t msg_len)
+{
+    wc_Sha256 *sha_ctx = ctx;
+    int ret;
+
+    ret = wc_Sha256Update(sha_ctx, msg, msg_len);
+    if (ret != 0) {
+        return NETOS_STATUS_CRYPTO_WOLFSSL_HASH_UPDATE_FAILURE;
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t netos_wolfssl_sha256_finish(void *ctx, uint8_t *hash)
+{
+    wc_Sha256 *sha_ctx = ctx;
+    int ret;
+
+    ret = wc_Sha256Final(sha_ctx, hash);
+    if (ret != 0) {
+        return NETOS_STATUS_CRYPTO_WOLFSSL_HASH_FINAL_FAILURE;
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t netos_wolfssl_sha256_sum(uint8_t *msg, uint32_t msg_len, uint8_t *hash)
+{
+    wc_Sha256 sha_ctx;
+    netos_status_t res = NETOS_STATUS_SUCCESS;
+    int ret;
+
+    memset(&sha_ctx, 0, sizeof(sha_ctx));
+
+    ret = wc_InitSha256(&sha_ctx);
+    if (ret != 0) {
+        return NETOS_STATUS_CRYPTO_WOLFSSL_HASH_INIT_FAILURE;
+    }
+
+    ret = wc_Sha256Update(&sha_ctx, msg, msg_len);
+    if (ret != 0) {
+        res = NETOS_STATUS_CRYPTO_WOLFSSL_HASH_UPDATE_FAILURE;
+        goto err;
+    }
+
+    ret = wc_Sha256Final(&sha_ctx, hash);
+    if (ret != 0) {
+        res = NETOS_STATUS_CRYPTO_WOLFSSL_HASH_FINAL_FAILURE;
+        goto err;
+    }
+
+    wc_Sha256Free(&sha_ctx);
+
+    return NETOS_STATUS_SUCCESS;
+
+err:
+    wc_Sha256Free(&sha_ctx);
+    return res;
+}
+
 // crypto callbacks
 static const netos_crypto_intf_t wolfssl_crypto_intf = {
     // GMAC
@@ -211,6 +296,12 @@ static const netos_crypto_intf_t wolfssl_crypto_intf = {
     .encrypt_gcm    = netos_wolfssl_encrypt_gcm,
     .decrypt_gcm    = netos_wolfssl_decrypt_gcm,
     .deinit_gcm     = netos_wolfssl_deinit_gcm,
+
+    // SHA256
+    .init_sha256    = netos_wolfssl_sha256_init,
+    .update_sha256  = netos_wolfssl_sha256_update,
+    .finish_sha256  = netos_wolfssl_sha256_finish,
+    .sha256_sum     = netos_wolfssl_sha256_sum,
 };
 
 const netos_crypto_intf_t *netos_crypto_intf_get_instance()

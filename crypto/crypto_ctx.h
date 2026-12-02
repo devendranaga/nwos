@@ -135,6 +135,53 @@ netos_status_t netos_crypto_decrypt_gcm(netos_crypto_ctx_t *ctx, void *gcm_ctx, 
  */
 void netos_crypto_deinit_gcm(netos_crypto_ctx_t *ctx, void *gcm_ctx);
 
+/**
+ * @brief - Init the sha256.
+ *
+ * @param [in] ctx - crypto context.
+ *
+ * @return valid pointer on success and NULL pointer on failure.
+ */
+void *netos_crypto_init_sha256(netos_crypto_ctx_t *ctx);
+
+/**
+ * @brief - Update the sha256.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] hash_ctx - hash context.
+ * @param [in] msg - message.
+ * @param [in] msg_len - message length.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
+netos_status_t netos_crypto_update_sha256(netos_crypto_ctx_t *ctx,
+                                          void *hash_ctx,
+                                          uint8_t *msg,
+                                          uint32_t msg_len);
+
+/**
+ * @brief - Finalize the sha256.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] hash_ctx - hash context.
+ * @param [out] hash - hash value.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
+netos_status_t netos_crypto_finish_sha256(netos_crypto_ctx_t *ctx, void *hash_ctx, uint8_t *hash);
+
+/**
+ * @brief - Generate the full sha256 sum.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] msg - message.
+ * @param [in] msg_len - message length.
+ * @param [out] hash - hash value.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
+netos_status_t netos_crypto_sha256_sum(netos_crypto_ctx_t *ctx, uint8_t *msg, uint32_t msg_len, uint8_t *hash);
+
 #if defined(__cplusplus)
 }
 #endif

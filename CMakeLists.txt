@@ -171,6 +171,9 @@ set(TEST_QUEUE_SRC
 set(TEST_HASH_TABLE_SRC
     ./tests/test_hash_table.c)
 
+set(TEST_LMS_SRC
+    ./tests/test_lms.c)
+
 add_executable(netos_test_dll ${TEST_DLL_SRC})
 target_link_libraries(netos_test_dll PRIVATE netos)
 
@@ -185,6 +188,9 @@ set_tests_properties(queue PROPERTIES TIMEOUT 10)
 
 add_executable(netos_test_hash_table ${TEST_HASH_TABLE_SRC})
 target_link_libraries(netos_test_hash_table PRIVATE netos)
+
+add_executable(netos_test_lms ${TEST_LMS_SRC})
+target_link_libraries(netos_test_lms PRIVATE netos netos_crypto wolfssl)
 
 add_test(NAME hash_table COMMAND netos_test_hash_table)
 set_tests_properties(hash_table PROPERTIES TIMEOUT 10)

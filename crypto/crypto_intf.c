@@ -149,3 +149,46 @@ void netos_crypto_deinit_gcm(netos_crypto_ctx_t *ctx, void *gcm_ctx)
     return crypto_intf->deinit_gcm(gcm_ctx);
 }
 
+void *netos_crypto_init_sha256(netos_crypto_ctx_t *ctx)
+{
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    NETOS_ASSERT(crypto_intf == NULL);
+    NETOS_ASSERT(crypto_intf->init_sha256 == NULL);
+
+    return crypto_intf->init_sha256();
+}
+
+netos_status_t netos_crypto_update_sha256(netos_crypto_ctx_t *ctx,
+                                          void *hash_ctx,
+                                          uint8_t *msg,
+                                          uint32_t msg_len)
+{
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    NETOS_ASSERT(crypto_intf == NULL);
+    NETOS_ASSERT(crypto_intf->update_sha256 == NULL);
+
+    return crypto_intf->update_sha256(hash_ctx, msg, msg_len);
+}
+
+netos_status_t netos_crypto_finish_sha256(netos_crypto_ctx_t *ctx, void *hash_ctx, uint8_t *hash)
+{
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    NETOS_ASSERT(crypto_intf == NULL);
+    NETOS_ASSERT(crypto_intf->finish_sha256 == NULL);
+
+    return crypto_intf->finish_sha256(hash_ctx, hash);
+}
+
+netos_status_t netos_crypto_sha256_sum(netos_crypto_ctx_t *ctx, uint8_t *msg, uint32_t msg_len, uint8_t *hash)
+{
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    NETOS_ASSERT(crypto_intf == NULL);
+    NETOS_ASSERT(crypto_intf->sha256_sum == NULL);
+
+    return crypto_intf->sha256_sum(msg, msg_len, hash);
+}
+

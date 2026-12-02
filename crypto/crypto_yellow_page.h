@@ -23,6 +23,12 @@ typedef struct {
     netos_status_t  (*encrypt_gcm)(void *ctx, netos_crypto_aes_gcm_params_t *params);
     netos_status_t  (*decrypt_gcm)(void *ctx, netos_crypto_aes_gcm_params_t *params);
     void            (*deinit_gcm)(void *ctx);
+
+    // hash params
+    void            *(*init_sha256)(void);
+    netos_status_t  (*update_sha256)(void *ctx, uint8_t *msg, uint32_t msg_len);
+    netos_status_t  (*finish_sha256)(void *ctx, uint8_t *hash);
+    netos_status_t  (*sha256_sum)(uint8_t *msg, uint32_t msg_len, uint8_t *hash);
 } netos_crypto_intf_t;
 
 #endif
