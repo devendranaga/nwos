@@ -25,6 +25,13 @@ struct lms_priv_key {
     uint8_t seed[NETOS_LMS_SEED_LEN];
 };
 
+struct lms_pub_key {
+    uint32_t lms_type;
+    uint32_t lmots_type;
+    uint8_t I[NETOS_LMS_I_LEN];
+    uint8_t T_1[NETOS_LMS_HASH_LEN];
+};
+
 void *netos_lms_init_context();
 
 netos_status_t lms_generate_priv_key(void *ptr,
