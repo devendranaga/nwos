@@ -16,6 +16,9 @@
 #define NETOS_LMS_SEED_LEN          32u
 #define NETOS_LMS_HASH_LEN          32u
 
+#define NETOS_LMS_SIG_LEN_MAX       8516
+#define NETOS_LMS_SIG_PATH_MAX      (25 * NETOS_LMS_HASH_LEN)
+
 struct lms_priv_key {
     uint32_t levels;
     uint32_t lms_type;
@@ -32,6 +35,15 @@ struct lms_pub_key {
     uint8_t T_1[NETOS_LMS_HASH_LEN];
 };
 
+struct lms_signature {
+    uint32_t q;
+    uint32_t lmots_type;
+    uint8_t C[NETOS_LMS_HASH_LEN];
+    uint8_t sig[NETOS_LMS_SIG_LEN_MAX];
+    uint32_t lms_type;
+    uint8_t path[NETOS_LMS_SIG_PATH_MAX];
+};
+
 void *netos_lms_init_context();
 
 netos_status_t lms_generate_priv_key(void *ptr,
@@ -43,6 +55,8 @@ netos_status_t lms_generate_priv_key(void *ptr,
 netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key);
 
 netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key);
+
+netos_status_t lms_generate_signature(void *ptr, struct lms_priv_key *priv_key, uint8_t *msg, uint32_t msg_len, struct lms_signature *sig);
 
 #endif
 
