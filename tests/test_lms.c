@@ -87,6 +87,7 @@ int main()
     // x[65] = ce603bbaf99de4eb95fed967e444fabd025d40a2d74afe0ad427c5e0d5ddfe32
     // x[66] = 86a05a2fc7ffaa70dbd3fa60e09d447cd76b2ff2b851c38e72650ade093ba8bd
 
+    struct lms_pub_key pub_key;
     struct lms_priv_key priv_key;
 
     ctx = netos_lms_init_context();
@@ -103,8 +104,23 @@ int main()
 
     ret = lms_set_priv_key(ctx, &priv_key);
     if (ret == NETOS_STATUS_SUCCESS) {
-        ret = lms_generate_pub_key(ctx, &priv_key);
+        ret = lms_generate_pub_key(ctx, &priv_key, &pub_key);
     }
+
+    char *msg = "The quick brown fox jumps over the lazy dog";
+    struct lms_signature sig;
+
+    ret = lms_generate_signature(ctx, &priv_key, (uint8_t *)msg, strlen(msg), &sig);
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return ret;
+    }
+
+    ret = lms_verify_signature(ctx, &pub_key, &sig, (uint8_t *)msg, strlen(msg));
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return ret;
+    }
+
+    fprintf(stderr, "Lms signature verify ok\n");
 
     return 0;
 }
