@@ -8,7 +8,6 @@ extern "C" {
 #include <stdint.h>
 #include "netos_status.h"
 #include "pkt_buffer.h"
-#include "compiler_def.h"
 
 // List of ICMP types
 #define NETOS_ICMP_TYPE_DEST_UNREACH                3
