@@ -190,7 +190,7 @@ add_executable(netos_test_hash_table ${TEST_HASH_TABLE_SRC})
 target_link_libraries(netos_test_hash_table PRIVATE netos)
 
 add_executable(netos_test_lms ${TEST_LMS_SRC})
-target_link_libraries(netos_test_lms PRIVATE netos netos_crypto wolfssl)
+target_link_libraries(netos_test_lms PRIVATE netos netos_crypto wolfssl m)
 
 add_test(NAME hash_table COMMAND netos_test_hash_table)
 set_tests_properties(hash_table PROPERTIES TIMEOUT 10)
@@ -207,10 +207,10 @@ endif()
 add_library(netos_crypto STATIC ${CRYPTO_SRC})
 
 add_executable(netos_pgen ${TOOL_PGEN_SRC})
-target_link_libraries(netos_pgen PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread)
+target_link_libraries(netos_pgen PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
 
 add_executable(netctl ${TOOL_NETCTL_SRC})
-target_link_libraries(netctl PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread)
+target_link_libraries(netctl PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
 
 add_executable(netosd ${NETOS_SRC})
 
@@ -222,9 +222,9 @@ if(COMPILER_ARM)
 endif()
 
 if(STATIC_BUILD)
-    target_link_libraries(netosd PRIVATE netos_crypto ${CRYPTO_LINKER_FLAGS} netos xml2 icui18n icuuc icudata z lzma m pthread stdc++ dl)
+    target_link_libraries(netosd PRIVATE netos_crypto ${CRYPTO_LINKER_FLAGS} netos xml2 icui18n icuuc icudata z lzma m pthread stdc++ dl m)
 else()
-    target_link_libraries(netosd PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} xml2 m z lzma icuuc)
+    target_link_libraries(netosd PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} xml2 m z lzma icuuc m)
 endif()
 
 add_custom_target(pcapng_rust ALL
