@@ -7,11 +7,15 @@
 #include "netos_status.h"
 #include "lms.h"
 
-#define LMS_D_PBLC  0x8080
-#define LMS_D_MESG  0x8181
-#define LMS_D_LEAF  0x8282
-#define LMS_D_INTR  0x8383
+// protocol constants
+#define LMS_D_PBLC  0x8080U
+#define LMS_D_MESG  0x8181U
+#define LMS_D_LEAF  0x8282U
+#define LMS_D_INTR  0x8383U
 
+/**
+ * @brief - Defines LMOTS typecodes.
+ */
 static const struct {
     uint32_t typecode;
     uint32_t n;
@@ -19,33 +23,43 @@ static const struct {
     uint32_t p;
     uint32_t ls;
 } lmots_typecodes[] = {
-    { NETOS_LMOTS_SHA256_N32_W1, 32, 1, 265, 7 },
-    { NETOS_LMOTS_SHA256_N32_W2, 32, 2, 133, 6 },
-    { NETOS_LMOTS_SHA256_N32_W4, 32, 4, 67,  4 },
-    { NETOS_LMOTS_SHA256_N32_W8, 32, 8, 34,  0 },
+    { NETOS_LMOTS_SHA256_N32_W1, 32U, 1U, 265U, 7U },
+    { NETOS_LMOTS_SHA256_N32_W2, 32U, 2U, 133U, 6U },
+    { NETOS_LMOTS_SHA256_N32_W4, 32U, 4U, 67U,  4U },
+    { NETOS_LMOTS_SHA256_N32_W8, 32U, 8U, 34U,  0U },
 };
 
+/**
+ * @brief - Defines LMS typecodes.
+ */
 static const struct {
     uint32_t typecode;
     uint32_t m;
     uint32_t h;
 } lms_typecodes[] = {
-    { NETOS_LMS_SHA256_M32_H5,  32,  5 },
-    { NETOS_LMS_SHA256_M32_H10, 32, 10 },
-    { NETOS_LMS_SHA256_M32_H15, 32, 15 },
-    { NETOS_LMS_SHA256_M32_H20, 32, 20 },
-    { NETOS_LMS_SHA256_M32_H25, 32, 25 },
+    { NETOS_LMS_SHA256_M32_H5,  32U,  5U },
+    { NETOS_LMS_SHA256_M32_H10, 32U, 10U },
+    { NETOS_LMS_SHA256_M32_H15, 32U, 15U },
+    { NETOS_LMS_SHA256_M32_H20, 32U, 20U },
+    { NETOS_LMS_SHA256_M32_H25, 32U, 25U },
 };
 
+/**
+ * @brief - Defines a hash context.
+ */
 struct lms_hash_context {
     uint8_t t[NETOS_LMS_HASH_LEN];
 };
 
+/**
+ * @brief - Defines the Lms context.
+ */
 struct lms_context {
-    void *crypto_ctx;
-    void *rng;
-    struct lms_priv_key priv_key;
+    void                    *crypto_ctx;
+    void                    *rng;
+    struct lms_priv_key     priv_key;
     struct lms_hash_context *x;
+    struct lms_hash_context *y;
     struct lms_hash_context *T;
 };
 
@@ -119,14 +133,42 @@ err:
     return NULL;
 }
 
+void netos_lms_deinit_context(void *ptr)
+{
+    struct lms_context *lms = ptr;
+
+    if (lms) {
+        if (lms->T) {
+            free(lms->T);
+        }
+        if (lms->y) {
+            free(lms->y);
+        }
+        if (lms->x) {
+            free(lms->x);
+        }
+        if (lms->rng) {
+            netos_crypto_rng_deinit(lms->rng);
+        }
+        if (lms->crypto_ctx) {
+            netos_crypto_ctx_deinitialize(lms->crypto_ctx);
+        }
+        free(lms);
+    }
+}
+
 netos_status_t lms_generate_priv_key(void *ptr,
-                                     uint8_t *I,
+                                     const uint8_t *I,
                                      uint32_t lms_type,
                                      uint32_t lmots_type,
-                                     struct lms_priv_key *priv_key)
+                                     struct lms_priv_key *priv_key,
+                                     const char *filename)
 {
     struct lms_context *ctx = ptr;
     uint32_t p = lmots_typecodes[lmots_type - 1].p;
+    FILE *fp;
+    netos_status_t ret = NETOS_STATUS_SUCCESS;
+    uint8_t pkey_buf[64] = {0};
 
     ctx->priv_key.levels = 0;
     ctx->priv_key.lms_type = lms_type;
@@ -135,7 +177,9 @@ netos_status_t lms_generate_priv_key(void *ptr,
     memcpy(ctx->priv_key.I, I, NETOS_LMS_I_LEN);
     ctx->priv_key.q = 0;
 
-    netos_crypto_rng_read(ctx->rng, ctx->priv_key.seed, sizeof(ctx->priv_key.seed));
+    netos_crypto_rng_read(ctx->rng,
+                          ctx->priv_key.seed,
+                          sizeof(ctx->priv_key.seed));
 
     memcpy(priv_key, &ctx->priv_key, sizeof(ctx->priv_key));
 
@@ -144,7 +188,40 @@ netos_status_t lms_generate_priv_key(void *ptr,
         return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
 
+    if (filename) {
+        pkey_buf[4] = (lms_type >> 24);
+        pkey_buf[5] = (lms_type >> 16);
+        pkey_buf[6] = (lms_type >> 8);
+        pkey_buf[7] = (lms_type & 0xFF);
+
+        pkey_buf[8] = (lmots_type >> 24);
+        pkey_buf[9] = (lmots_type >> 16);
+        pkey_buf[10] = (lmots_type >> 8);
+        pkey_buf[11] = (lmots_type & 0xFF);
+
+        memcpy(pkey_buf + 12, I, NETOS_LMS_I_LEN);
+
+        memcpy(pkey_buf + 12 + NETOS_LMS_I_LEN + 4,
+               ctx->priv_key.seed,
+               sizeof(ctx->priv_key.seed));
+
+        fp = fopen(filename, "wb");
+        if (!fp) {
+            ret = NETOS_STATUS_CRYPTO_FILE_OPEN_FAILURE;
+            goto err;
+        }
+        fwrite(pkey_buf, 64, 1, fp);
+        fflush(fp);
+        fclose(fp);
+    }
+
     return NETOS_STATUS_SUCCESS;
+
+err:
+    if (ctx->x) {
+        free(ctx->x);
+    }
+    return ret;
 }
 
 netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key)
@@ -168,7 +245,16 @@ netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key)
     return NETOS_STATUS_SUCCESS;
 }
 
-static uint32_t lms_setup_priv_key_hash(uint8_t *hash_buf, uint8_t *I, uint32_t q, uint16_t i, uint8_t *seed)
+/**
+ * @brief - Generate a key hash buffer.
+ *
+ * (I | u32str(q) | u16str(i) | 0xFF | seed)
+ */
+static uint32_t lms_setup_priv_key_hash(uint8_t *hash_buf,
+                                        uint8_t *I,
+                                        uint32_t q,
+                                        uint16_t i,
+                                        uint8_t *seed)
 {
     uint32_t off = 0;
 
@@ -193,49 +279,6 @@ static uint32_t lms_setup_priv_key_hash(uint8_t *hash_buf, uint8_t *I, uint32_t 
 
     return off;
 }
-
-#if 0
-static netos_status_t lms_generate_priv_key_x_values(void *ptr, struct lms_priv_key *priv_key)
-{
-    struct lms_context *ctx;
-    uint8_t hash_buf[256];
-    uint32_t p;
-    uint32_t off = 0;
-    uint16_t i;
-    netos_status_t ret;
-
-    ctx = ptr;
-    p = lmots_typecodes[priv_key->lmots_type - 1].p;
-
-    memcpy(hash_buf, priv_key->I, NETOS_LMS_I_LEN);
-    off = NETOS_LMS_I_LEN;
-
-    hash_buf[off] = (priv_key->q & 0xFF000000U) >> 24U;
-    hash_buf[off + 1] = (priv_key->q & 0x00FF0000U) >> 16U;
-    hash_buf[off + 2] = (priv_key->q & 0x0000FF00U) >> 8U;
-    hash_buf[off + 3] = (priv_key->q & 0x000000FFU);
-    off += 4;
-
-    off += 2; // skip bytes (fill i below)
-    hash_buf[off] = 0xFFU;
-    off ++;
-
-    memcpy(hash_buf + off, priv_key->seed, NETOS_LMS_SEED_LEN);
-    off += NETOS_LMS_SEED_LEN;
-
-    // x[i] = H(I || u32str(q) || u16str(i) || u8str(0xFF) || seed)
-    for (i = 0; i < p; i ++) {
-        hash_buf[20U] = (i >> 8);
-        hash_buf[21U] = (i & 0xFFU);
-
-        ret = netos_crypto_sha256_sum(ctx->crypto_ctx, hash_buf, off, ctx->x[i].t);
-        if (ret != NETOS_STATUS_SUCCESS) {
-            return ret;
-        }
-    }
-    return NETOS_STATUS_SUCCESS;
-}
-#endif
 
 static netos_status_t lms_generate_y(uint8_t *x_i,
                                      uint8_t *y_i,
@@ -290,12 +333,22 @@ static netos_status_t lms_generate_y(uint8_t *x_i,
     return NETOS_STATUS_SUCCESS;
 }
 
-static uint8_t y[256][NETOS_LMS_HASH_LEN];
-static netos_status_t lms_generate_k(struct lms_context *lms, uint32_t q, uint8_t *I, uint32_t p, uint8_t *k)
+/**
+ * @brief - Generate k.
+ *
+ * k = sha256sum(I || u32str(q) || u16str(D_PBLC) ||
+ *               y[0] || y[1] || .. y[p-1])
+ */
+static netos_status_t lms_generate_k(struct lms_context *lms,
+                                     uint32_t q,
+                                     uint8_t *I,
+                                     uint32_t p,
+                                     uint8_t *k)
 {
     uint32_t i;
     void *hash_ctx;
     uint8_t buf[22];
+    netos_status_t ret;
 
     memcpy(buf, I, NETOS_LMS_I_LEN);
     buf[NETOS_LMS_I_LEN]        = (q & 0xFF000000) >> 24;
@@ -306,16 +359,31 @@ static netos_status_t lms_generate_k(struct lms_context *lms, uint32_t q, uint8_
     buf[NETOS_LMS_I_LEN + 5]    = (LMS_D_PBLC & 0xFF);
 
     hash_ctx = netos_crypto_init_sha256(lms->crypto_ctx);
-    netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, buf, 22);
-    for (i = 0; i < p; i ++) {
-        netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, y[i], NETOS_LMS_HASH_LEN);
+    if (!hash_ctx) {
+        return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
-    netos_crypto_finish_sha256(lms->crypto_ctx, hash_ctx, k);
 
-    return NETOS_STATUS_SUCCESS;
+    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, buf, 22);
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return ret;
+    }
+    for (i = 0; i < p; i ++) {
+        ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                         hash_ctx,
+                                         lms->y[i].t,
+                                         NETOS_LMS_HASH_LEN);
+        if (ret != NETOS_STATUS_SUCCESS) {
+            return ret;
+        }
+    }
+    ret = netos_crypto_finish_sha256(lms->crypto_ctx, hash_ctx, k);
+
+    return ret;
 }
 
-netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key, struct lms_pub_key *pub_key)
+netos_status_t lms_generate_pub_key(void *ptr,
+                                    struct lms_priv_key *priv_key,
+                                    struct lms_pub_key *pub_key)
 {
     struct lms_context *lms = ptr;
     uint32_t q;
@@ -341,20 +409,47 @@ netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key, st
         return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
 
+    lms->y = calloc(1, p * sizeof(struct lms_hash_context));
+    if (!lms->y) {
+        ret = NETOS_STATUS_MEMORY_ALLOC_FAILURE;
+        goto err;
+    }
+
     for (q = 0; q < H; q ++) {
         memset(lms->x, 0, p * sizeof(struct lms_hash_context));
 
         for (i = 0; i < p; i ++) {
-            len = lms_setup_priv_key_hash(hash_buf, priv_key->I, q, i, priv_key->seed);
+            /**
+             * setup key hash x[i] for each q and seed.
+             */
+            len = lms_setup_priv_key_hash(hash_buf,
+                                          priv_key->I,
+                                          q,
+                                          i,
+                                          priv_key->seed);
 
-            ret = netos_crypto_sha256_sum(lms->crypto_ctx, hash_buf, len, lms->x[i].t);
+            ret = netos_crypto_sha256_sum(lms->crypto_ctx,
+                                          hash_buf,
+                                          len,
+                                          lms->x[i].t);
             if (ret != NETOS_STATUS_SUCCESS) {
-                return ret;
+                goto err;
             }
 
-            lms_generate_y(lms->x[i].t, y[i], q, i, priv_key, lms);
+            ret = lms_generate_y(lms->x[i].t,
+                                 lms->y[i].t,
+                                 q,
+                                 i,
+                                 priv_key,
+                                 lms);
+            if (ret != NETOS_STATUS_SUCCESS) {
+                goto err;
+            }
         }
-        lms_generate_k(lms, q, priv_key->I, p, k);
+        ret = lms_generate_k(lms, q, priv_key->I, p, k);
+        if (ret != NETOS_STATUS_SUCCESS) {
+            goto err;
+        }
 
         r = H + q;
 
@@ -375,9 +470,12 @@ netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key, st
         memcpy(hash_buf + off, k, NETOS_LMS_HASH_LEN);
         off += NETOS_LMS_HASH_LEN;
 
-        ret = netos_crypto_sha256_sum(lms->crypto_ctx, hash_buf, off, lms->T[r].t);
+        ret = netos_crypto_sha256_sum(lms->crypto_ctx,
+                                      hash_buf,
+                                      off,
+                                      lms->T[r].t);
         if (ret != NETOS_STATUS_SUCCESS) {
-            return ret;
+            goto err;
         }
     }
 
@@ -401,9 +499,12 @@ netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key, st
         memcpy(hash_buf + off, lms->T[2 * r + 1].t, NETOS_LMS_HASH_LEN);
         off += NETOS_LMS_HASH_LEN;
 
-        ret = netos_crypto_sha256_sum(lms->crypto_ctx, hash_buf, off, lms->T[r].t);
+        ret = netos_crypto_sha256_sum(lms->crypto_ctx,
+                                      hash_buf,
+                                      off,
+                                      lms->T[r].t);
         if (ret != NETOS_STATUS_SUCCESS) {
-            return ret;
+            goto err;
         }
     }
 
@@ -411,6 +512,16 @@ netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key, st
     lms_hexdump("T_1", lms->T[1].t, NETOS_LMS_HASH_LEN);
 
     return NETOS_STATUS_SUCCESS;
+
+err:
+    if (lms->y) {
+        free(lms->y);
+    }
+    if (lms->T) {
+        free(lms->T);
+    }
+
+    return ret;
 }
 
 netos_status_t lms_generate_signature(void *ptr,
@@ -463,17 +574,26 @@ netos_status_t lms_generate_signature(void *ptr,
     hash_buf[20] = (LMS_D_MESG >> 8);
     hash_buf[21] = (LMS_D_MESG & 0xFF);
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, hash_buf, 22);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     hash_buf,
+                                     22);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, C, NETOS_LMS_HASH_LEN);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     C,
+                                     NETOS_LMS_HASH_LEN);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, msg, msg_len);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     msg,
+                                     msg_len);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
@@ -547,7 +667,9 @@ netos_status_t lms_generate_signature(void *ptr,
 
     for (i = 0; i < h; i ++) {
         uint32_t sibling = r ^ 1u;
-        memcpy(&sig->path[i * NETOS_LMS_HASH_LEN], lms->T[sibling].t, NETOS_LMS_HASH_LEN);
+        memcpy(&sig->path[i * NETOS_LMS_HASH_LEN],
+               lms->T[sibling].t,
+               NETOS_LMS_HASH_LEN);
         r = r >> 1;
     }
 
@@ -594,17 +716,26 @@ netos_status_t lms_verify_signature(void *ptr,
         return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, hash_buf, 22);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     hash_buf,
+                                     22);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, sig->C, NETOS_LMS_HASH_LEN);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     sig->C,
+                                     NETOS_LMS_HASH_LEN);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, msg, msg_len);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     msg,
+                                     msg_len);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
@@ -648,7 +779,13 @@ netos_status_t lms_verify_signature(void *ptr,
             memcpy(hash_buf + off, tmp, NETOS_LMS_HASH_LEN);
             off += NETOS_LMS_HASH_LEN;
 
-            ret = netos_crypto_sha256_sum(lms->crypto_ctx, hash_buf, off, tmp);
+            ret = netos_crypto_sha256_sum(lms->crypto_ctx,
+                                          hash_buf,
+                                          off,
+                                          tmp);
+            if (ret != NETOS_STATUS_SUCCESS) {
+                return ret;
+            }
         }
     }
 
@@ -663,7 +800,10 @@ netos_status_t lms_verify_signature(void *ptr,
         return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
 
-    ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, hash_buf, off);
+    ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                     hash_ctx,
+                                     hash_buf,
+                                     off);
     if (ret != NETOS_STATUS_SUCCESS) {
         return ret;
     }
@@ -672,7 +812,10 @@ netos_status_t lms_verify_signature(void *ptr,
     uint32_t r;
 
     for (r = 0; r < p; r ++) {
-        ret = netos_crypto_update_sha256(lms->crypto_ctx, hash_ctx, &sig->sig[r * NETOS_LMS_HASH_LEN], NETOS_LMS_HASH_LEN);
+        ret = netos_crypto_update_sha256(lms->crypto_ctx,
+                                         hash_ctx,
+                                         &sig->sig[r * NETOS_LMS_HASH_LEN],
+                                         NETOS_LMS_HASH_LEN);
         if (ret != NETOS_STATUS_SUCCESS) {
             return ret;
         }
@@ -750,6 +893,10 @@ netos_status_t lms_verify_signature(void *ptr,
 
     lms_hexdump("T[1]", tmp, NETOS_LMS_HASH_LEN);
 
-    return (memcmp(tmp, pub_key->T_1, NETOS_LMS_HASH_LEN) == 0) ? NETOS_STATUS_SUCCESS : NETOS_STATUS_CRYPTO_LMS_SIGNATURE_VERIFY_FAILURE;
+    return (memcmp(tmp,
+                   pub_key->T_1,
+                   NETOS_LMS_HASH_LEN) == 0) ?
+            NETOS_STATUS_SUCCESS :
+            NETOS_STATUS_CRYPTO_LMS_SIGNATURE_VERIFY_FAILURE;
 }
 
