@@ -67,11 +67,18 @@ netos_status_t lms_generate_priv_key(void *ptr,
                                      struct lms_priv_key *priv_key,
                                      const char *filename);
 
-netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key);
+netos_status_t lms_set_priv_key(void *ptr,
+                                struct lms_priv_key *priv_key);
 
-netos_status_t lms_generate_pub_key(void *ptr, struct lms_priv_key *priv_key, struct lms_pub_key *pub_key);
+netos_status_t lms_generate_pub_key(void *ptr,
+                                    struct lms_priv_key *priv_key,
+                                    struct lms_pub_key *pub_key);
 
-netos_status_t lms_generate_signature(void *ptr, struct lms_priv_key *priv_key, uint8_t *msg, uint32_t msg_len, struct lms_signature *sig);
+netos_status_t lms_generate_signature(void *ptr,
+                                      struct lms_priv_key *priv_key,
+                                      uint8_t *msg,
+                                      uint32_t msg_len,
+                                      struct lms_signature *sig);
 
 netos_status_t lms_verify_signature(void *ptr,
                                     struct lms_pub_key *pub_key,
