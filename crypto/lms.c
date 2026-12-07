@@ -619,8 +619,8 @@ netos_status_t lms_generate_signature(void *ptr,
 
     buf[off]        = (priv_key->q & 0xFF000000) >> 24;
     buf[off + 1]    = (priv_key->q & 0x00FF0000) >> 16;
-    buf[off + 2]    = (priv_key->q & 0x0000FF00) >> 16;
-    buf[off + 3]    = (priv_key->q & 0xFF000000) >> 16;
+    buf[off + 2]    = (priv_key->q & 0x0000FF00) >> 8;
+    buf[off + 3]    = (priv_key->q & 0x000000FF);
     off += 4;
 
     for (i = 0; i < p; i ++) {
