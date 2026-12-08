@@ -182,6 +182,17 @@ netos_status_t netos_crypto_finish_sha256(netos_crypto_ctx_t *ctx, void *hash_ct
  */
 netos_status_t netos_crypto_sha256_sum(netos_crypto_ctx_t *ctx, uint8_t *msg, uint32_t msg_len, uint8_t *hash);
 
+/**
+ * @brief - Generate the sha256 hash of a file.
+ *
+ * @param [in] ctx - crypto context.
+ * @param [in] file - input file.
+ * @param [out] hash - hash value.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
+netos_status_t netos_crypto_sha256_file(netos_crypto_ctx_t *ctx, const char *file, uint8_t *hash);
+
 #if defined(__cplusplus)
 }
 #endif

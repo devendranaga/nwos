@@ -192,3 +192,14 @@ netos_status_t netos_crypto_sha256_sum(netos_crypto_ctx_t *ctx, uint8_t *msg, ui
     return crypto_intf->sha256_sum(msg, msg_len, hash);
 }
 
+netos_status_t netos_crypto_sha256_file(netos_crypto_ctx_t *ctx, const char *file, uint8_t *hash)
+{
+    NETOS_ASSERT(ctx == NULL);
+    NETOS_ASSERT(file == NULL);
+    NETOS_ASSERT(hash == NULL);
+
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    return crypto_intf->sha256_file(file, hash);
+}
+
