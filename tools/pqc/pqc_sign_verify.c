@@ -181,6 +181,7 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
 
     opt->sign_file      = NULL;
     opt->verify_file    = NULL;
+    opt->I              = NULL;
     opt->lmots_type     = 0;
     opt->lms_type       = 0;
     opt->q              = 0;
@@ -229,6 +230,12 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
                 usage(argv[0]);
                 return -1;
         }
+    }
+
+    if (!opt->sign_file) {
+        fprintf(stderr, "there's no file to sign\n");
+        usage(argv[0]);
+        return -1;
     }
 
     if (!opt->I) {

@@ -138,22 +138,29 @@ void netos_lms_deinit_context(void *ptr)
     struct lms_context *lms = ptr;
 
     if (lms) {
+        memset(&lms->priv_key, 0, sizeof(lms->priv_key));
         if (lms->T) {
             free(lms->T);
+            lms->T = NULL;
         }
         if (lms->y) {
             free(lms->y);
+            lms->y = NULL;
         }
         if (lms->x) {
             free(lms->x);
+            lms->x = NULL;
         }
         if (lms->rng) {
             netos_crypto_rng_deinit(lms->rng);
+            lms->rng = NULL;
         }
         if (lms->crypto_ctx) {
             netos_crypto_ctx_deinitialize(lms->crypto_ctx);
+            lms->crypto_ctx = NULL;
         }
         free(lms);
+        lms = NULL;
     }
 }
 
@@ -169,6 +176,7 @@ netos_status_t lms_generate_priv_key(void *ptr,
     FILE *fp;
     netos_status_t ret = NETOS_STATUS_SUCCESS;
     uint8_t pkey_buf[64] = {0};
+    int rng_bytes;
 
     ctx->priv_key.levels = 0;
     ctx->priv_key.lms_type = lms_type;
@@ -177,9 +185,12 @@ netos_status_t lms_generate_priv_key(void *ptr,
     memcpy(ctx->priv_key.I, I, NETOS_LMS_I_LEN);
     ctx->priv_key.q = 0;
 
-    netos_crypto_rng_read(ctx->rng,
-                          ctx->priv_key.seed,
-                          sizeof(ctx->priv_key.seed));
+    rng_bytes = netos_crypto_rng_read(ctx->rng,
+                                      ctx->priv_key.seed,
+                                      sizeof(ctx->priv_key.seed));
+    if (rng_bytes != sizeof(ctx->priv_key.seed)) {
+        return NETOS_STATUS_CRYPTO_NOT_ENOUGH_RNG;
+    }
 
     memcpy(priv_key, &ctx->priv_key, sizeof(ctx->priv_key));
 
@@ -400,6 +411,10 @@ netos_status_t lms_generate_pub_key(void *ptr,
     p = lmots_typecodes[priv_key->lmots_type - 1].p;
     H = 1 << lms_typecodes[priv_key->lms_type - NETOS_LMS_SHA256_M32_H5].h;
 
+    if (priv_key->q >= H) {
+        return NETOS_STATUS_CRYPTO_LMS_PRIV_KEY_LEAVES_EXHAUSTED;
+    }
+
     pub_key->lms_type = priv_key->lms_type;
     pub_key->lmots_type = priv_key->lmots_type;
     memcpy(pub_key->I, priv_key->I, NETOS_LMS_I_LEN);
@@ -533,9 +548,15 @@ netos_status_t lms_generate_signature(void *ptr,
     struct lms_context *lms = ptr;
     uint8_t Q[34];
     uint8_t hash_buf[22];
+    int rng_bytes;
+
 #if 1
     uint8_t C[NETOS_LMS_HASH_LEN];
-    netos_crypto_rng_read(lms->rng, C, NETOS_LMS_HASH_LEN);
+    rng_bytes = netos_crypto_rng_read(lms->rng, C, NETOS_LMS_HASH_LEN);
+    if (rng_bytes != NETOS_LMS_HASH_LEN) {
+        return NETOS_STATUS_CRYPTO_NOT_ENOUGH_RNG;
+    }
+
 #else
     uint8_t C[] = {
         0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
@@ -710,6 +731,10 @@ netos_status_t lms_verify_signature(void *ptr,
     ls = lmots_typecodes[sig->lmots_type - 1].ls;
     p = lmots_typecodes[sig->lmots_type - 1].p;
     h = lms_typecodes[sig->lms_type - NETOS_LMS_SHA256_M32_H5].h;
+
+    if (sig->q >= (1 << h)) {
+        return NETOS_STATUS_CRYPTO_LMS_PRIV_KEY_LEAVES_EXHAUSTED;
+    }
 
     memcpy(hash_buf, pub_key->I, NETOS_LMS_I_LEN);
     off = NETOS_LMS_I_LEN;
