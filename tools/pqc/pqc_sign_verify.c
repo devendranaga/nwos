@@ -5,14 +5,15 @@
 #include <stdbool.h>
 #include <getopt.h>
 #include "lms.h"
+#include "crypto_ctx.h"
 
 struct lms_cmd_opt {
-    char *sign_file;
-    char *verify_file;
-    char *I;
-    uint32_t lmots_type;
-    uint32_t lms_type;
-    uint32_t q;
+    char        *sign_file;
+    char        *verify_file;
+    char        *I;
+    uint32_t    lmots_type;
+    uint32_t    lms_type;
+    uint32_t    q;
 };
 
 static struct lms_priv_key priv_key;
@@ -32,11 +33,11 @@ static void usage(const char *progname)
     fprintf(stderr, "\t\t N32_W4 - 3\n");
     fprintf(stderr, "\t\t N32_W8 - 4\n");
     fprintf(stderr, "\t LMS Type:\n");
-    fprintf(stderr, "\t\t M32_H5 - 1\n");
-    fprintf(stderr, "\t\t M32_H10 - 2\n");
-    fprintf(stderr, "\t\t M32_H15 - 3\n");
-    fprintf(stderr, "\t\t M32_H20 - 4\n");
-    fprintf(stderr, "\t\t M32_H25 - 5\n");
+    fprintf(stderr, "\t\t M32_H5  - 5\n");
+    fprintf(stderr, "\t\t M32_H10 - 6\n");
+    fprintf(stderr, "\t\t M32_H15 - 7\n");
+    fprintf(stderr, "\t\t M32_H20 - 8\n");
+    fprintf(stderr, "\t\t M32_H25 - 9\n");
 }
 
 static void lms_op(struct lms_cmd_opt *opt)
@@ -49,8 +50,21 @@ static void lms_op(struct lms_cmd_opt *opt)
         0x01, 0x4a, 0x72, 0xf1, 0xb1, 0xab, 0x5c, 0xc8,
         0x5c, 0xf1, 0xd8, 0x92, 0x90, 0x3b, 0x54, 0x39
     };
-    const char *msg = "The quick brown fox jumps over the lazy dog";
+    uint8_t hash[NETOS_LMS_HASH_LEN];
     netos_status_t ret;
+    void *crypto_ctx;
+
+    crypto_ctx = netos_crypto_ctx_initialize();
+    if (!crypto_ctx) {
+        return;
+    }
+
+    ret = netos_crypto_sha256_file(crypto_ctx, opt->sign_file, hash);
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return;
+    }
+
+    netos_crypto_ctx_deinitialize(crypto_ctx);
 
     // retrieve I
     for (i = 0; i < 16; i ++) {
@@ -79,7 +93,7 @@ static void lms_op(struct lms_cmd_opt *opt)
         return;
     }
 
-    ret = lms_generate_signature(ctx, &priv_key, (uint8_t *)msg, strlen(msg), &sig);
+    ret = lms_generate_signature(ctx, &priv_key, hash, NETOS_LMS_HASH_LEN, &sig);
     if (ret != NETOS_STATUS_SUCCESS) {
         return;
     }
@@ -158,10 +172,22 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
             break;
             case 'o':
                 opt->lmots_type = atoi(optarg);
+                if ((opt->lmots_type < NETOS_LMOTS_SHA256_N32_W1) ||
+                    (opt->lmots_type > NETOS_LMOTS_SHA256_N32_W8)) {
+                    fprintf(stderr, "invalid LMOTS Type\n");
+                    usage(argv[0]);
+                    return -1;
+                }
                 priv_key.lmots_type = opt->lmots_type;
             break;
             case 'l':
                 opt->lms_type = atoi(optarg);
+                if ((opt->lms_type < NETOS_LMS_SHA256_M32_H5) ||
+                    (opt->lms_type > NETOS_LMS_SHA256_M32_H25)) {
+                    fprintf(stderr, "invalid LMS Type\n");
+                    usage(argv[0]);
+                    return -1;
+                }
                 priv_key.lms_type = opt->lms_type;
             break;
             case 'q':

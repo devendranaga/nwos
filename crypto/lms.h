@@ -64,6 +64,18 @@ struct lms_signature {
  */
 void *netos_lms_init_context();
 
+/**
+ * @brief - Generate private key.
+ *
+ * @param [in] ptr - context pointer.
+ * @param [in] I - initial I.
+ * @param [in] lms_type - LMS Type.
+ * @param [in] lmots_type - LMOTS type.
+ * @param [out] priv_key - private key.
+ * @param [in] filename - private key filename.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
 netos_status_t lms_generate_priv_key(void *ptr,
                                      const uint8_t *I,
                                      uint32_t lms_type,
