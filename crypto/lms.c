@@ -398,7 +398,7 @@ netos_status_t lms_generate_pub_key(void *ptr,
     uint32_t off = 0;
 
     p = lmots_typecodes[priv_key->lmots_type - 1].p;
-    H = 1 << lms_typecodes[priv_key->lms_type - 1].h;
+    H = 1 << lms_typecodes[priv_key->lms_type - NETOS_LMS_SHA256_M32_H5].h;
 
     pub_key->lms_type = priv_key->lms_type;
     pub_key->lmots_type = priv_key->lmots_type;
@@ -533,7 +533,7 @@ netos_status_t lms_generate_signature(void *ptr,
     struct lms_context *lms = ptr;
     uint8_t Q[34];
     uint8_t hash_buf[22];
-#if 0
+#if 1
     uint8_t C[NETOS_LMS_HASH_LEN];
     netos_crypto_rng_read(lms->rng, C, NETOS_LMS_HASH_LEN);
 #else
@@ -554,7 +554,7 @@ netos_status_t lms_generate_signature(void *ptr,
     w = lmots_typecodes[priv_key->lmots_type - 1].w;
     ls = lmots_typecodes[priv_key->lmots_type - 1].ls;
     p = lmots_typecodes[priv_key->lmots_type - 1].p;
-    h = lms_typecodes[priv_key->lms_type - 1].h;
+    h = lms_typecodes[priv_key->lms_type - NETOS_LMS_SHA256_M32_H5].h;
 
     sig->q = priv_key->q;
     memcpy(sig->C, C, NETOS_LMS_HASH_LEN);
@@ -675,6 +675,8 @@ netos_status_t lms_generate_signature(void *ptr,
         r = r >> 1;
     }
 
+    priv_key->q ++;
+
     return NETOS_STATUS_SUCCESS;
 }
 
@@ -697,7 +699,7 @@ netos_status_t lms_verify_signature(void *ptr,
     w = lmots_typecodes[sig->lmots_type - 1].w;
     ls = lmots_typecodes[sig->lmots_type - 1].ls;
     p = lmots_typecodes[sig->lmots_type - 1].p;
-    h = lms_typecodes[sig->lms_type - 1].h;
+    h = lms_typecodes[sig->lms_type - NETOS_LMS_SHA256_M32_H5].h;
 
     memcpy(hash_buf, pub_key->I, NETOS_LMS_I_LEN);
     off = NETOS_LMS_I_LEN;
