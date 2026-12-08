@@ -657,7 +657,7 @@ netos_status_t lms_verify_signature(void *ptr,
     p = lmots_typecodes[sig->lmots_type - 1].p;
     h = lms_typecodes[sig->lms_type - NETOS_LMS_SHA256_M32_H5].h;
 
-    if (sig->q >= (1 << h)) {
+    if (sig->q >= (1U << h)) {
         return NETOS_STATUS_CRYPTO_LMS_PRIV_KEY_LEAVES_EXHAUSTED;
     }
 
