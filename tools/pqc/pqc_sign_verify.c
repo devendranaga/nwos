@@ -74,7 +74,7 @@ static void lms_op(struct lms_cmd_opt *opt)
     int count = 0;
 
     if (strlen(opt->I) != 32) {
-        NETOS_PRINT_STD_ERROR_COLOR("invalid length <%d> must be 16 byte hex digits\n",
+        NETOS_PRINT_STD_ERROR_COLOR("invalid length <%u> must be 16 byte hex digits\n",
                                     strlen(opt->I));
         return;
     }
