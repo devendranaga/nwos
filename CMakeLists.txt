@@ -141,6 +141,9 @@ set(TOOL_PGEN_SRC
 set(TOOL_NETCTL_SRC
     ./tools/netctl/netctl.c)
 
+set(TOOL_PQC_SRC
+    ./tools/pqc/pqc_sign_verify.c)
+
 set(TEST_PCAPNG
     ./tests/test_pcapng.c)
 
@@ -190,7 +193,7 @@ add_executable(netos_test_hash_table ${TEST_HASH_TABLE_SRC})
 target_link_libraries(netos_test_hash_table PRIVATE netos)
 
 add_executable(netos_test_lms ${TEST_LMS_SRC})
-target_link_libraries(netos_test_lms PRIVATE netos netos_crypto wolfssl m)
+target_link_libraries(netos_test_lms PRIVATE netos_crypto wolfssl m netos)
 
 add_test(NAME hash_table COMMAND netos_test_hash_table)
 set_tests_properties(hash_table PROPERTIES TIMEOUT 10)
@@ -214,6 +217,9 @@ target_link_libraries(netos_pgen PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAG
 
 add_executable(netctl ${TOOL_NETCTL_SRC})
 target_link_libraries(netctl PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
+
+add_executable(lms_sign_verify ${TOOL_PQC_SRC})
+target_link_libraries(lms_sign_verify PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
 
 add_executable(netosd ${NETOS_SRC})
 

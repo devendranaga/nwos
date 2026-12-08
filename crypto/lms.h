@@ -1,6 +1,9 @@
 #ifndef NETOS_CRYPTO_LMS_H
 #define NETOS_CRYPTO_LMS_H
 
+#include <stdint.h>
+#include "netos_status.h"
+
 #define NETOS_LMOTS_SHA256_N32_W1   1U
 #define NETOS_LMOTS_SHA256_N32_W2   2U
 #define NETOS_LMOTS_SHA256_N32_W4   3U

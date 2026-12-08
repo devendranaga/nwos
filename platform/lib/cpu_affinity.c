@@ -13,7 +13,25 @@ static int next_cpu = 0;
 
 int netos_get_num_cpu()
 {
-    return sysconf(_SC_NPROCESSORS_ONLN);
+    cpu_set_t mask;
+    int ret;
+    int i;
+    int n_cpus = 0;
+
+    CPU_ZERO(&mask);
+
+    ret = sched_getaffinity(0, sizeof(mask), &mask);
+    if (ret < 0) {
+        return -1;
+    }
+
+    for (i = 0; i < CPU_SETSIZE; i ++) {
+        if (CPU_ISSET(i, &mask)) {
+            n_cpus ++;
+        }
+    }
+
+    return n_cpus;
 }
 
 netos_status_t netos_attach_thread_to_cpu(uint32_t cpu_no, pthread_t *tid)

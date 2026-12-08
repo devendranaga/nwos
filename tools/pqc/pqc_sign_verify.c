@@ -1,0 +1,145 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <getopt.h>
+#include "lms.h"
+
+struct lms_cmd_opt {
+    char *sign_file;
+    char *verify_file;
+    char *I;
+    uint32_t lmots_type;
+    uint32_t lms_type;
+    uint32_t q;
+};
+
+static struct lms_priv_key priv_key;
+
+static void usage(const char *progname)
+{
+    fprintf(stderr, "%s generate private key, public key, signatures and verification\n", progname);
+    fprintf(stderr, "\t -s sign_file <input file>\n"
+                    "\t -v verify_file <input file>\n"
+                    "\t -o LMOTS Type \n"
+                    "\t -l LMS Type \n"
+                    "\t -q leaf counter \n"
+                    "\t -I 16 hex digits (32 ascii) \n");
+    fprintf(stderr, "\t LMOTS Type:\n");
+    fprintf(stderr, "\t\t N32_W1 - 1\n");
+    fprintf(stderr, "\t\t N32_W2 - 2\n");
+    fprintf(stderr, "\t\t N32_W4 - 3\n");
+    fprintf(stderr, "\t\t N32_W8 - 4\n");
+    fprintf(stderr, "\t LMS Type:\n");
+    fprintf(stderr, "\t\t M32_H5 - 1\n");
+    fprintf(stderr, "\t\t M32_H10 - 2\n");
+    fprintf(stderr, "\t\t M32_H15 - 3\n");
+    fprintf(stderr, "\t\t M32_H20 - 4\n");
+    fprintf(stderr, "\t\t M32_H25 - 5\n");
+}
+
+static void lms_op(struct lms_cmd_opt *opt)
+{
+    void *ctx;
+    uint32_t i;
+    uint8_t seed[] = {
+        0x55, 0x8b, 0x89, 0x66, 0xc4, 0x8a, 0xe9, 0xcb,
+        0x89, 0x8b, 0x42, 0x3c, 0x83, 0x44, 0x3a, 0xae,
+        0x01, 0x4a, 0x72, 0xf1, 0xb1, 0xab, 0x5c, 0xc8,
+        0x5c, 0xf1, 0xd8, 0x92, 0x90, 0x3b, 0x54, 0x39
+    };
+    netos_status_t ret;
+
+    // retrieve I
+    for (i = 0; i < 16; i ++) {
+        sscanf(opt->I + 2 * i, "%2hhx", &priv_key.I[i]);
+    }
+
+    memcpy(priv_key.seed, seed, sizeof(seed));
+
+    ctx = netos_lms_init_context();
+    if (!ctx) {
+        return;
+    }
+
+    printf("lmots type %d lmstype %d\n", priv_key.lmots_type, priv_key.lms_type);
+    ret = lms_set_priv_key(ctx, &priv_key);
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return;
+    }
+
+    struct lms_pub_key pub_key;
+
+    ret = lms_generate_pub_key(ctx, &priv_key, &pub_key);
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return;
+    }
+
+    fprintf(stderr, "T_1: ");
+    for (i = 0; i < 32; i ++) {
+        fprintf(stderr, "%02x", pub_key.T_1[i]);
+    }
+    fprintf(stderr, "\n");
+}
+
+static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
+{
+    int ret;
+
+    opt->sign_file = NULL;
+    opt->verify_file = NULL;
+    opt->lmots_type = 0;
+    opt->lms_type = 0;
+    opt->q = 0;
+
+    if (argc == 1) {
+        usage(argv[0]);
+        return -1;
+    }
+
+    while ((ret = getopt(argc, argv, "s:v:o:l:q:I:")) != -1) {
+        switch (ret) {
+            case 's':
+                opt->sign_file = strdup(optarg);
+            break;
+            case 'v':
+                opt->verify_file = strdup(optarg);
+            break;
+            case 'o':
+                opt->lmots_type = atoi(optarg);
+                priv_key.lmots_type = opt->lmots_type;
+            break;
+            case 'l':
+                opt->lms_type = atoi(optarg);
+                priv_key.lms_type = opt->lms_type;
+            break;
+            case 'q':
+                opt->q = atoi(optarg);
+                priv_key.q = opt->q;
+            break;
+            case 'I':
+                opt->I = strdup(optarg);
+            break;
+            default:
+                usage(argv[0]);
+                return -1;
+        }
+    }
+
+    lms_op(opt);
+
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    struct lms_cmd_opt opt;
+    int ret;
+
+    ret = lms_parse_cmdargs(argc, argv, &opt);
+    if (ret != 0) {
+        return -1;
+    }
+}
+

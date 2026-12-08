@@ -239,10 +239,16 @@ static netos_status_t netos_wolfssl_sha256_finish(void *ctx, uint8_t *hash)
     wc_Sha256 *sha_ctx = ctx;
     int ret;
 
+    NETOS_ASSERT(ctx == NULL);
+    NETOS_ASSERT(hash == NULL);
+
     ret = wc_Sha256Final(sha_ctx, hash);
     if (ret != 0) {
         return NETOS_STATUS_CRYPTO_WOLFSSL_HASH_FINAL_FAILURE;
     }
+
+    wc_Sha256Free(sha_ctx);
+    free(sha_ctx);
 
     return NETOS_STATUS_SUCCESS;
 }
@@ -252,6 +258,9 @@ static netos_status_t netos_wolfssl_sha256_sum(uint8_t *msg, uint32_t msg_len, u
     wc_Sha256 sha_ctx;
     netos_status_t res = NETOS_STATUS_SUCCESS;
     int ret;
+
+    NETOS_ASSERT(msg == NULL);
+    NETOS_ASSERT(hash == NULL);
 
     memset(&sha_ctx, 0, sizeof(sha_ctx));
 
