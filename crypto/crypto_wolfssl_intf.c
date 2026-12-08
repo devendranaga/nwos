@@ -1,3 +1,7 @@
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 #include "crypto_intf.h"
 #include "crypto_yellow_page.h"
 #include <wolfssl/options.h>
@@ -290,6 +294,64 @@ err:
     return res;
 }
 
+static netos_status_t netos_wolfssl_sha256_file(const char *file, uint8_t *hash)
+{
+    wc_Sha256 sha_ctx;
+    netos_status_t res = NETOS_STATUS_SUCCESS;
+    uint8_t buf[2048];
+    int fd;
+    int ret;
+
+    NETOS_ASSERT(file == NULL);
+    NETOS_ASSERT(hash == NULL);
+
+    fd = open(file, O_RDONLY);
+    if (fd < 0) {
+        return NETOS_STATUS_CRYPTO_FILE_OPEN_FAILURE;
+    }
+
+    memset(&sha_ctx, 0, sizeof(sha_ctx));
+
+    ret = wc_InitSha256(&sha_ctx);
+    if (ret != 0) {
+        close(fd);
+        return NETOS_STATUS_CRYPTO_WOLFSSL_HASH_INIT_FAILURE;
+    }
+
+    while (1) {
+        ret = read(fd, buf, sizeof(buf));
+        if (ret < 0) {
+            goto err;
+        }
+        if (ret == 0) {
+            break;
+        }
+
+        ret = wc_Sha256Update(&sha_ctx, buf, ret);
+        if (ret != 0) {
+            res = NETOS_STATUS_CRYPTO_WOLFSSL_HASH_UPDATE_FAILURE;
+            goto err;
+        }
+    }
+
+    close(fd);
+
+    ret = wc_Sha256Final(&sha_ctx, hash);
+    if (ret != 0) {
+        res = NETOS_STATUS_CRYPTO_WOLFSSL_HASH_FINAL_FAILURE;
+        goto err;
+    }
+
+    wc_Sha256Free(&sha_ctx);
+
+    return NETOS_STATUS_SUCCESS;
+
+err:
+    close(fd);
+    wc_Sha256Free(&sha_ctx);
+    return res;
+}
+
 // crypto callbacks
 static const netos_crypto_intf_t wolfssl_crypto_intf = {
     // GMAC
@@ -311,6 +373,7 @@ static const netos_crypto_intf_t wolfssl_crypto_intf = {
     .update_sha256  = netos_wolfssl_sha256_update,
     .finish_sha256  = netos_wolfssl_sha256_finish,
     .sha256_sum     = netos_wolfssl_sha256_sum,
+    .sha256_file    = netos_wolfssl_sha256_file,
 };
 
 const netos_crypto_intf_t *netos_crypto_intf_get_instance()

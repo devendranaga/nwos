@@ -50,6 +50,7 @@ struct lms_pub_key {
 struct lms_signature {
     uint32_t    q;
     uint32_t    lmots_type;
+    uint32_t    sig_len;
     uint8_t     C[NETOS_LMS_HASH_LEN];
     uint8_t     sig[NETOS_LMS_SIG_LEN_MAX];
     uint32_t    lms_type;

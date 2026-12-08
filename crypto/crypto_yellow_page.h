@@ -29,6 +29,7 @@ typedef struct {
     netos_status_t  (*update_sha256)(void *ctx, uint8_t *msg, uint32_t msg_len);
     netos_status_t  (*finish_sha256)(void *ctx, uint8_t *hash);
     netos_status_t  (*sha256_sum)(uint8_t *msg, uint32_t msg_len, uint8_t *hash);
+    netos_status_t  (*sha256_file)(const char *file, uint8_t *hash);
 } netos_crypto_intf_t;
 
 #endif

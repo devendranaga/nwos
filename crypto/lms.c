@@ -227,24 +227,17 @@ err:
 netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key)
 {
     struct lms_context *ctx = ptr;
-    printf("%s %u\n", __func__, __LINE__);
     uint32_t p = lmots_typecodes[priv_key->lmots_type - 1].p;
 
-    printf("%s %u\n", __func__, __LINE__);
     if (!ctx) {
         return NETOS_STATUS_CRYPTO_LMS_INVAL_CTX;
     }
 
-    printf("%s %u\n", __func__, __LINE__);
     memcpy(&ctx->priv_key, priv_key, sizeof(struct lms_priv_key));
 
-    printf("%s %u\n", __func__, __LINE__);
     if (!ctx->x) {
-    printf("%s %u\n", __func__, __LINE__);
         ctx->x = calloc(1, p * sizeof(struct lms_hash_context));
-    printf("%s %u\n", __func__, __LINE__);
         if (!ctx->x) {
-    printf("%s %u\n", __func__, __LINE__);
             return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
         }
     }
@@ -669,6 +662,8 @@ netos_status_t lms_generate_signature(void *ptr,
 
         memcpy(&sig->sig[i * NETOS_LMS_HASH_LEN], tmp, NETOS_LMS_HASH_LEN);
     }
+
+    sig->sig_len = p * NETOS_LMS_HASH_LEN;
 
     uint32_t r = (1 << h) + priv_key->q;
 

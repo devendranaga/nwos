@@ -49,6 +49,7 @@ static void lms_op(struct lms_cmd_opt *opt)
         0x01, 0x4a, 0x72, 0xf1, 0xb1, 0xab, 0x5c, 0xc8,
         0x5c, 0xf1, 0xd8, 0x92, 0x90, 0x3b, 0x54, 0x39
     };
+    const char *msg = "The quick brown fox jumps over the lazy dog";
     netos_status_t ret;
 
     // retrieve I
@@ -69,18 +70,67 @@ static void lms_op(struct lms_cmd_opt *opt)
         return;
     }
 
+    uint32_t j;
     struct lms_pub_key pub_key;
+    struct lms_signature sig;
 
     ret = lms_generate_pub_key(ctx, &priv_key, &pub_key);
     if (ret != NETOS_STATUS_SUCCESS) {
         return;
     }
 
-    fprintf(stderr, "T_1: ");
-    for (i = 0; i < 32; i ++) {
-        fprintf(stderr, "%02x", pub_key.T_1[i]);
+    ret = lms_generate_signature(ctx, &priv_key, (uint8_t *)msg, strlen(msg), &sig);
+    if (ret != NETOS_STATUS_SUCCESS) {
+        return;
     }
-    fprintf(stderr, "\n");
+
+    fprintf(stderr, "\"signature\":\n");
+    fprintf(stderr, "{\n");
+    fprintf(stderr, "\t \"q\": \"0x%08x\",\n", sig.q);
+    fprintf(stderr, "\t \"LMOTS Type\": \"0x%08x\",\n", sig.lmots_type);
+    fprintf(stderr, "\t \"C\": \"");
+    for (i = 0; i < 32; i ++) {
+        fprintf(stderr, "%02x", sig.C[i]);
+    }
+    fprintf(stderr, "\",\n");
+    fprintf(stderr, "\t \"signature\": \"");
+    for (i = 0; i < sig.sig_len; i ++) {
+        fprintf(stderr, "%02x",sig.sig[i]);
+    }
+    fprintf(stderr, "\",\n");
+    fprintf(stderr, "\t \"LMS Type\": \"0x%08x\",\n", sig.lms_type);
+
+    uint32_t h = 0;
+    switch (sig.lms_type) {
+        case NETOS_LMS_SHA256_M32_H5:
+            h = 5;
+        break;
+        case NETOS_LMS_SHA256_M32_H10:
+            h = 10;
+        break;
+        case NETOS_LMS_SHA256_M32_H15:
+            h = 15;
+        break;
+        case NETOS_LMS_SHA256_M32_H20:
+            h = 20;
+        break;
+        case NETOS_LMS_SHA256_M32_H25:
+            h = 25;
+        break;
+    }
+
+    for (i = 0; i < h; i ++) {
+        fprintf(stderr, "\t \"Path[%d]\":  \"", i);
+        for (j = 0; j < 32; j ++) {
+            fprintf(stderr, "%02x", sig.path[j + (i * 32)]);
+        }
+        if (i == h - 1) {
+            fprintf(stderr, "\"\n");
+        } else {
+            fprintf(stderr, "\",\n");
+        }
+    }
+    fprintf(stderr, "}\n");
 }
 
 static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
