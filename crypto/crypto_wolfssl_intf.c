@@ -5,7 +5,9 @@
 #include "crypto_intf.h"
 #include "crypto_yellow_page.h"
 #include <wolfssl/options.h>
+#include <wolfssl/wolfcrypt/cmac.h>
 #include <wolfssl/wolfcrypt/aes.h>
+#include <wolfssl/wolfcrypt/misc.h>
 #include <wolfssl/wolfcrypt/error-crypt.h>
 #include "netos_log.h"
 
@@ -352,6 +354,70 @@ err:
     return res;
 }
 
+#define CRYPTO_MKA_LABEL_LEN    12
+#define CRYPTO_MKA_CTX_LEN      16
+#define CRYPTO_MKA_KDF_IN_LEN   (2 + CRYPTO_MKA_LABEL_LEN + CRYPTO_MKA_CTX_LEN + 2)
+
+static netos_status_t netos_wolfssl_mka_kdf(netos_crypto_key_t *cak,
+                                            const char *label,
+                                            uint8_t *ckn,
+                                            uint32_t ckn_len,
+                                            netos_crypto_key_t *key)
+{
+    uint8_t kdf_in[CRYPTO_MKA_KDF_IN_LEN];
+    uint8_t block[AES_BLOCK_SIZE];
+    word32 block_sz;
+    int ret = 0;
+
+    memset(kdf_in, 0, sizeof(kdf_in));
+    memcpy(&kdf_in[1], label, CRYPTO_MKA_LABEL_LEN);
+    kdf_in[13] = 0;
+
+    uint32_t ctx_len = (ckn_len < CRYPTO_MKA_CTX_LEN) ? ckn_len : CRYPTO_MKA_CTX_LEN;
+    memcpy(&kdf_in[14], ckn, ctx_len);
+
+    uint16_t out_bits = (uint16_t)key->key_len;
+    kdf_in[30] = (uint8_t)((out_bits >> 8) & 0xFF);
+    kdf_in[31] = (uint8_t)(out_bits & 0xFF);
+    uint8_t iterations = (uint8_t)(key->key_len / AES_BLOCK_SIZE);
+    for (uint8_t i = 0; i <= iterations; i ++) {
+        kdf_in[0] = i;
+        block_sz = AES_BLOCK_SIZE;
+
+        ret = wc_AesCmacGenerate(block, &block_sz,
+                                 kdf_in, sizeof(kdf_in),
+                                 cak->key, (word32)cak->key_len);
+        if (ret != 0) {
+            goto cleanup;
+        }
+
+        memcpy(key->key + ((i - 1) * AES_BLOCK_SIZE), block, AES_BLOCK_SIZE);
+    }
+
+cleanup:
+
+    memset(kdf_in, 0, CRYPTO_MKA_KDF_IN_LEN);
+    memset(block, 0, AES_BLOCK_SIZE);
+
+    return ret;
+}
+
+static netos_status_t netos_wolfssl_mka_derive_kek(netos_crypto_key_t *cak,
+                                                   uint8_t *ckn,
+                                                   uint32_t ckn_len,
+                                                   netos_crypto_key_t *kek)
+{
+    return netos_wolfssl_mka_kdf(cak, "IEEE8021 KEK", ckn, ckn_len, kek);
+}
+
+static netos_status_t netos_wolfssl_mka_derive_ick(netos_crypto_key_t *cak,
+                                                   uint8_t *ckn,
+                                                   uint32_t ckn_len,
+                                                   netos_crypto_key_t *ick)
+{
+    return netos_wolfssl_mka_kdf(cak, "IEEE8021 ICK", ckn, ckn_len, ick);
+}
+
 // crypto callbacks
 static const netos_crypto_intf_t wolfssl_crypto_intf = {
     // GMAC
@@ -374,6 +440,10 @@ static const netos_crypto_intf_t wolfssl_crypto_intf = {
     .finish_sha256  = netos_wolfssl_sha256_finish,
     .sha256_sum     = netos_wolfssl_sha256_sum,
     .sha256_file    = netos_wolfssl_sha256_file,
+
+    // MKA KDF
+    .mka_derive_kek = netos_wolfssl_mka_derive_kek,
+    .mka_derive_ick = netos_wolfssl_mka_derive_ick,
 };
 
 const netos_crypto_intf_t *netos_crypto_intf_get_instance()

@@ -30,6 +30,14 @@ typedef struct {
     netos_status_t  (*finish_sha256)(void *ctx, uint8_t *hash);
     netos_status_t  (*sha256_sum)(uint8_t *msg, uint32_t msg_len, uint8_t *hash);
     netos_status_t  (*sha256_file)(const char *file, uint8_t *hash);
+
+    // mka params
+    netos_status_t  (*mka_derive_kek)(netos_crypto_key_t *cak,
+                                      uint8_t *ckn, uint32_t ckn_len,
+                                      netos_crypto_key_t *kek);
+    netos_status_t  (*mka_derive_ick)(netos_crypto_key_t *cak,
+                                      uint8_t *ckn, uint32_t ckn_len,
+                                      netos_crypto_key_t *ick);
 } netos_crypto_intf_t;
 
 #endif
