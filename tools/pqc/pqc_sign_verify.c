@@ -72,10 +72,11 @@ static void lms_op(struct lms_cmd_opt *opt)
     netos_crypto_ctx_deinitialize(crypto_ctx);
 
     int count = 0;
+    int i_len = strlen(opt->I);
 
-    if (strlen(opt->I) != 32) {
-        NETOS_PRINT_STD_ERROR_COLOR("invalid length <%u> must be 16 byte hex digits\n",
-                                    strlen(opt->I));
+    if (i_len != 32) {
+        NETOS_PRINT_STD_ERROR_COLOR("invalid length <%d> must be 16 byte hex digits\n",
+                                    i_len);
         return;
     }
 
