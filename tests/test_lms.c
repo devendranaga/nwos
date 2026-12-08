@@ -102,16 +102,6 @@ int main()
     priv_key.q = 0;
     memcpy(priv_key.seed, seed, sizeof(seed));
 
-    ret = lms_generate_priv_key(ctx,
-                                i,
-                                NETOS_LMS_SHA256_M32_H15,
-                                NETOS_LMOTS_SHA256_N32_W4,
-                                &priv_key,
-                                "./lms_priv_key.lms");
-    if (ret != NETOS_STATUS_SUCCESS) {
-        return ret;
-    }
-
     ret = lms_set_priv_key(ctx, &priv_key);
     if (ret == NETOS_STATUS_SUCCESS) {
         ret = lms_generate_pub_key(ctx, &priv_key, &pub_key);

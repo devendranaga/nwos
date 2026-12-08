@@ -57,7 +57,6 @@ struct lms_hash_context {
 struct lms_context {
     void                    *crypto_ctx;
     void                    *rng;
-    struct lms_priv_key     priv_key;
     struct lms_hash_context *x;
     struct lms_hash_context *y;
     struct lms_hash_context *T;
@@ -138,7 +137,6 @@ void netos_lms_deinit_context(void *ptr)
     struct lms_context *lms = ptr;
 
     if (lms) {
-        memset(&lms->priv_key, 0, sizeof(lms->priv_key));
         if (lms->T) {
             free(lms->T);
             lms->T = NULL;
@@ -164,77 +162,6 @@ void netos_lms_deinit_context(void *ptr)
     }
 }
 
-netos_status_t lms_generate_priv_key(void *ptr,
-                                     const uint8_t *I,
-                                     uint32_t lms_type,
-                                     uint32_t lmots_type,
-                                     struct lms_priv_key *priv_key,
-                                     const char *filename)
-{
-    struct lms_context *ctx = ptr;
-    uint32_t p = lmots_typecodes[lmots_type - 1].p;
-    FILE *fp;
-    netos_status_t ret = NETOS_STATUS_SUCCESS;
-    uint8_t pkey_buf[64] = {0};
-    int rng_bytes;
-
-    ctx->priv_key.levels = 0;
-    ctx->priv_key.lms_type = lms_type;
-    ctx->priv_key.lmots_type = lmots_type;
-
-    memcpy(ctx->priv_key.I, I, NETOS_LMS_I_LEN);
-    ctx->priv_key.q = 0;
-
-    rng_bytes = netos_crypto_rng_read(ctx->rng,
-                                      ctx->priv_key.seed,
-                                      sizeof(ctx->priv_key.seed));
-    if (rng_bytes != sizeof(ctx->priv_key.seed)) {
-        return NETOS_STATUS_CRYPTO_NOT_ENOUGH_RNG;
-    }
-
-    memcpy(priv_key, &ctx->priv_key, sizeof(ctx->priv_key));
-
-    ctx->x = calloc(1, p * sizeof(struct lms_hash_context));
-    if (!ctx->x) {
-        return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
-    }
-
-    if (filename) {
-        pkey_buf[4] = (lms_type >> 24);
-        pkey_buf[5] = (lms_type >> 16);
-        pkey_buf[6] = (lms_type >> 8);
-        pkey_buf[7] = (lms_type & 0xFF);
-
-        pkey_buf[8] = (lmots_type >> 24);
-        pkey_buf[9] = (lmots_type >> 16);
-        pkey_buf[10] = (lmots_type >> 8);
-        pkey_buf[11] = (lmots_type & 0xFF);
-
-        memcpy(pkey_buf + 12, I, NETOS_LMS_I_LEN);
-
-        memcpy(pkey_buf + 12 + NETOS_LMS_I_LEN + 4,
-               ctx->priv_key.seed,
-               sizeof(ctx->priv_key.seed));
-
-        fp = fopen(filename, "wb");
-        if (!fp) {
-            ret = NETOS_STATUS_CRYPTO_FILE_OPEN_FAILURE;
-            goto err;
-        }
-        fwrite(pkey_buf, 64, 1, fp);
-        fflush(fp);
-        fclose(fp);
-    }
-
-    return NETOS_STATUS_SUCCESS;
-
-err:
-    if (ctx->x) {
-        free(ctx->x);
-    }
-    return ret;
-}
-
 netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key)
 {
     struct lms_context *ctx = ptr;
@@ -243,8 +170,6 @@ netos_status_t lms_set_priv_key(void *ptr, struct lms_priv_key *priv_key)
     if (!ctx) {
         return NETOS_STATUS_CRYPTO_LMS_INVAL_CTX;
     }
-
-    memcpy(&ctx->priv_key, priv_key, sizeof(struct lms_priv_key));
 
     if (!ctx->x) {
         ctx->x = calloc(1, p * sizeof(struct lms_hash_context));

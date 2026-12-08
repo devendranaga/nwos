@@ -207,9 +207,7 @@ static netos_status_t pgen_set_defaults()
     return NETOS_STATUS_SUCCESS;
 
 err:
-    if (pgen.crypto_ctx) {
-        free(pgen.crypto_ctx);
-    }
+    netos_crypto_ctx_deinitialize(pgen.crypto_ctx);
 
     return ret;
 }
@@ -336,12 +334,14 @@ static void set_macsec_key(struct pgen_token *tokens, uint32_t n_tokens)
     }
 
     key.key_len = s.st_size;
-    ret = netos_crypto_set_gmac_key(pgen.crypto_ctx,
-                                    pgen.gcm_ctx,
-                                    &key);
-    if (ret != NETOS_STATUS_SUCCESS) {
-        NETOS_PRINT_STD_ERROR_COLOR("failed to set key <%s>\n", tokens[1].name);
-        return;
+    if (pgen.gcm_ctx) {
+        ret = netos_crypto_set_gmac_key(pgen.crypto_ctx,
+                                        pgen.gcm_ctx,
+                                        &key);
+        if (ret != NETOS_STATUS_SUCCESS) {
+            NETOS_PRINT_STD_ERROR_COLOR("failed to set key <%s>\n", tokens[1].name);
+            return;
+        }
     }
 }
 
@@ -364,6 +364,9 @@ static void set_macsec_encrypt(struct pgen_token *tokens, uint32_t n_tokens)
     if (!strcmp(tokens[1].name, "on")) {
         pgen.macsec_hdr.tci_an.e = 1;
         pgen.gcm_ctx = netos_crypto_init_gcm(pgen.crypto_ctx);
+        if (!pgen.gcm_ctx) {
+            NETOS_PRINT_STD_ERROR_COLOR("cannot initialize crypto gcm context\n");
+        }
     } else if (!strcmp(tokens[1].name, "off")) {
         pgen.macsec_hdr.tci_an.e = 0;
     } else {
@@ -1115,9 +1118,23 @@ static void set_arp_op(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.arp_hdr.op = op;
 }
 
+static void set_eth_da_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("eth.da\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("Help: sets up ethernet destination mac address\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("      eth.da <xx:xx:xx:xx:xx:xx>\n");
+}
+
 static void set_eth_da(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_eth_da_help();
+        return;
+    }
 
     ret = netos_get_mac_addr_from_str(tokens[1].name, pgen.eth_hdr.dst);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -1126,9 +1143,23 @@ static void set_eth_da(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
+static void set_eth_sa_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("eth.sa\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("Help: sets up ethernet source mac address\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("      eth.sa <xx:xx:xx:xx:xx:xx>\n");
+}
+
 static void set_eth_sa(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_eth_sa_help();
+        return;
+    }
 
     ret = netos_get_mac_addr_from_str(tokens[1].name, pgen.eth_hdr.src);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -1137,9 +1168,23 @@ static void set_eth_sa(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
+static void set_eth_ethertype_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("eth.ethertype\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("Help: sets up ethertype\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("Ex:   eth.ethertype 0x0800\n");
+}
+
 static void set_eth_ethertype(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_eth_ethertype_help();
+        return;
+    }
 
     ret = netos_get_u16_hex_from_str(tokens[1].name, &pgen.eth_hdr.ethertype);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -1420,11 +1465,14 @@ static void pgen_macsec_run()
             .iv         = iv,
             .tag        = tag,
         };
+        if (!pgen.gcm_ctx) {
+            NETOS_PRINT_STD_ERROR_COLOR("invalid / NULL gcm context\n");
+        }
         ret = netos_crypto_generate_gmac(pgen.crypto_ctx,
                                          pgen.gcm_ctx,
                                          &gmac_params);
         if (ret != NETOS_STATUS_SUCCESS) {
-            printf("failed to perform crypto GMAC\n");
+            NETOS_PRINT_STD_ERROR_COLOR("failed to perform crypto GMAC\n");
             return;
         }
         pkt_buffer_encode_bytes(&pkt_buf, &data_buf[pgen.macsec_hdr.hdr_len], pgen.len);
@@ -1443,11 +1491,14 @@ static void pgen_macsec_run()
             .iv             = iv,
             .tag            = tag,
         };
+        if (!pgen.gcm_ctx) {
+            NETOS_PRINT_STD_ERROR_COLOR("invalid / NULL gcm context\n");
+        }
         ret = netos_crypto_encrypt_gcm(pgen.crypto_ctx,
                                        pgen.gcm_ctx,
                                        &gcm_params);
         if (ret != NETOS_STATUS_SUCCESS) {
-            printf("failed to perform encrypt GCM\n");
+            NETOS_PRINT_STD_ERROR_COLOR("failed to perform encrypt GCM\n");
             return;
         }
         pkt_buf.offset += pgen.len;
