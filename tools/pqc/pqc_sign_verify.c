@@ -6,6 +6,7 @@
 #include <getopt.h>
 #include "lms.h"
 #include "crypto_ctx.h"
+#include "netos_log.h"
 
 struct lms_cmd_opt {
     char        *sign_file;
@@ -20,24 +21,24 @@ static struct lms_priv_key priv_key;
 
 static void usage(const char *progname)
 {
-    fprintf(stderr, "%s generate private key, public key, signatures and verification\n", progname);
-    fprintf(stderr, "\t -s sign_file <input file>\n"
+    NETOS_PRINT_STD_ERROR_COLOR("%s generate private key, public key, signatures and verification\n", progname);
+    NETOS_PRINT_STD_GREEN_COLOR("\t -s sign_file <input file>\n"
                     "\t -v verify_file <input file>\n"
                     "\t -o LMOTS Type \n"
                     "\t -l LMS Type \n"
                     "\t -q leaf counter \n"
                     "\t -I 16 hex digits (32 ascii) \n");
-    fprintf(stderr, "\t LMOTS Type:\n");
-    fprintf(stderr, "\t\t N32_W1 - 1\n");
-    fprintf(stderr, "\t\t N32_W2 - 2\n");
-    fprintf(stderr, "\t\t N32_W4 - 3\n");
-    fprintf(stderr, "\t\t N32_W8 - 4\n");
-    fprintf(stderr, "\t LMS Type:\n");
-    fprintf(stderr, "\t\t M32_H5  - 5\n");
-    fprintf(stderr, "\t\t M32_H10 - 6\n");
-    fprintf(stderr, "\t\t M32_H15 - 7\n");
-    fprintf(stderr, "\t\t M32_H20 - 8\n");
-    fprintf(stderr, "\t\t M32_H25 - 9\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t LMOTS Type:\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t N32_W1 - 1\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t N32_W2 - 2\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t N32_W4 - 3\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t N32_W8 - 4\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t LMS Type:\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t M32_H5  - 5\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t M32_H10 - 6\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t M32_H15 - 7\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t M32_H20 - 8\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t\t M32_H25 - 9\n");
 }
 
 static void lms_op(struct lms_cmd_opt *opt)
@@ -56,19 +57,35 @@ static void lms_op(struct lms_cmd_opt *opt)
 
     crypto_ctx = netos_crypto_ctx_initialize();
     if (!crypto_ctx) {
+        NETOS_PRINT_STD_ERROR_COLOR("failed to initialize crypto_ctx\n");
         return;
     }
 
     ret = netos_crypto_sha256_file(crypto_ctx, opt->sign_file, hash);
     if (ret != NETOS_STATUS_SUCCESS) {
+        NETOS_PRINT_STD_ERROR_COLOR("failed to calculate hash for %s\n",
+                                    opt->sign_file);
+        free(crypto_ctx);
         return;
     }
 
     netos_crypto_ctx_deinitialize(crypto_ctx);
 
+    int count = 0;
+
+    if (strlen(opt->I) != 32) {
+        NETOS_PRINT_STD_ERROR_COLOR("invalid length <%d> must be 16 byte hex digits\n",
+                                    strlen(opt->I));
+        return;
+    }
+
     // retrieve I
     for (i = 0; i < 16; i ++) {
-        sscanf(opt->I + 2 * i, "%2hhx", &priv_key.I[i]);
+        count += sscanf(opt->I + 2 * i, "%2hhx", &priv_key.I[i]);
+    }
+    if (count != 16) {
+        NETOS_PRINT_STD_ERROR_COLOR("invalid value of I (must be 16)\n");
+        return;
     }
 
     memcpy(priv_key.seed, seed, sizeof(seed));
@@ -78,7 +95,6 @@ static void lms_op(struct lms_cmd_opt *opt)
         return;
     }
 
-    printf("lmots type %d lmstype %d\n", priv_key.lmots_type, priv_key.lms_type);
     ret = lms_set_priv_key(ctx, &priv_key);
     if (ret != NETOS_STATUS_SUCCESS) {
         return;
@@ -93,42 +109,42 @@ static void lms_op(struct lms_cmd_opt *opt)
         return;
     }
 
-    fprintf(stderr, "\"Public Key\":\n");
-    fprintf(stderr, "{\n");
-    fprintf(stderr, "\t \"LMS Type\": \"0x%08x\",\n", pub_key.lms_type);
-    fprintf(stderr, "\t \"LMOTS Type\": \"0x%08x\",\n", pub_key.lmots_type);
-    fprintf(stderr, "\t \"I\": \"");
+    NETOS_PRINT_STD_GREEN_COLOR("\"Public Key\":\n");
+    NETOS_PRINT_STD_GREEN_COLOR("{\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"LMS Type\": \"0x%08x\",\n", pub_key.lms_type);
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"LMOTS Type\": \"0x%08x\",\n", pub_key.lmots_type);
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"I\": \"");
     for (i = 0; i < NETOS_LMS_I_LEN; i ++) {
-        fprintf(stderr, "%02x", pub_key.I[i]);
+        NETOS_PRINT_STD_GREEN_COLOR("%02x", pub_key.I[i]);
     }
-    fprintf(stderr, "\",\n");
-    fprintf(stderr, "\t \"T_1\": \"");
+    NETOS_PRINT_STD_GREEN_COLOR("\",\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"T_1\": \"");
     for (i = 0; i < NETOS_LMS_HASH_LEN; i ++) {
-        fprintf(stderr, "%02x", pub_key.T_1[i]);
+        NETOS_PRINT_STD_GREEN_COLOR("%02x", pub_key.T_1[i]);
     }
-    fprintf(stderr, "\"\n");
-    fprintf(stderr, "}\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\"\n");
+    NETOS_PRINT_STD_GREEN_COLOR("}\n");
 
     ret = lms_generate_signature(ctx, &priv_key, hash, NETOS_LMS_HASH_LEN, &sig);
     if (ret != NETOS_STATUS_SUCCESS) {
         return;
     }
 
-    fprintf(stderr, "\"signature\":\n");
-    fprintf(stderr, "{\n");
-    fprintf(stderr, "\t \"q\": \"0x%08x\",\n", sig.q);
-    fprintf(stderr, "\t \"LMOTS Type\": \"0x%08x\",\n", sig.lmots_type);
-    fprintf(stderr, "\t \"C\": \"");
+    NETOS_PRINT_STD_GREEN_COLOR("\"signature\":\n");
+    NETOS_PRINT_STD_GREEN_COLOR("{\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"q\": \"0x%08x\",\n", sig.q);
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"LMOTS Type\": \"0x%08x\",\n", sig.lmots_type);
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"C\": \"");
     for (i = 0; i < 32; i ++) {
-        fprintf(stderr, "%02x", sig.C[i]);
+        NETOS_PRINT_STD_GREEN_COLOR("%02x", sig.C[i]);
     }
-    fprintf(stderr, "\",\n");
-    fprintf(stderr, "\t \"signature\": \"");
+    NETOS_PRINT_STD_GREEN_COLOR("\",\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"signature\": \"");
     for (i = 0; i < sig.sig_len; i ++) {
-        fprintf(stderr, "%02x",sig.sig[i]);
+        NETOS_PRINT_STD_GREEN_COLOR("%02x",sig.sig[i]);
     }
-    fprintf(stderr, "\",\n");
-    fprintf(stderr, "\t \"LMS Type\": \"0x%08x\",\n", sig.lms_type);
+    NETOS_PRINT_STD_GREEN_COLOR("\",\n");
+    NETOS_PRINT_STD_GREEN_COLOR("\t \"LMS Type\": \"0x%08x\",\n", sig.lms_type);
 
     uint32_t h = 0;
     switch (sig.lms_type) {
@@ -150,17 +166,17 @@ static void lms_op(struct lms_cmd_opt *opt)
     }
 
     for (i = 0; i < h; i ++) {
-        fprintf(stderr, "\t \"Path[%d]\":  \"", i);
+        NETOS_PRINT_STD_GREEN_COLOR("\t \"Path[%d]\":  \"", i);
         for (j = 0; j < 32; j ++) {
-            fprintf(stderr, "%02x", sig.path[j + (i * 32)]);
+            NETOS_PRINT_STD_GREEN_COLOR("%02x", sig.path[j + (i * 32)]);
         }
         if (i == h - 1) {
-            fprintf(stderr, "\"\n");
+            NETOS_PRINT_STD_GREEN_COLOR("\"\n");
         } else {
-            fprintf(stderr, "\",\n");
+            NETOS_PRINT_STD_GREEN_COLOR("\",\n");
         }
     }
-    fprintf(stderr, "}\n");
+    NETOS_PRINT_STD_GREEN_COLOR("}\n");
 
     netos_lms_deinit_context(ctx);
 
@@ -203,7 +219,7 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
                 opt->lmots_type = atoi(optarg);
                 if ((opt->lmots_type < NETOS_LMOTS_SHA256_N32_W1) ||
                     (opt->lmots_type > NETOS_LMOTS_SHA256_N32_W8)) {
-                    fprintf(stderr, "invalid LMOTS Type\n");
+                    NETOS_PRINT_STD_GREEN_COLOR("invalid LMOTS Type\n");
                     usage(argv[0]);
                     return -1;
                 }
@@ -213,7 +229,7 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
                 opt->lms_type = atoi(optarg);
                 if ((opt->lms_type < NETOS_LMS_SHA256_M32_H5) ||
                     (opt->lms_type > NETOS_LMS_SHA256_M32_H25)) {
-                    fprintf(stderr, "invalid LMS Type\n");
+                    NETOS_PRINT_STD_GREEN_COLOR("invalid LMS Type\n");
                     usage(argv[0]);
                     return -1;
                 }
@@ -233,18 +249,16 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
     }
 
     if (!opt->sign_file) {
-        fprintf(stderr, "there's no file to sign\n");
+        NETOS_PRINT_STD_GREEN_COLOR("there's no file to sign\n");
         usage(argv[0]);
         return -1;
     }
 
     if (!opt->I) {
-        fprintf(stderr, "initial I value not entered\n");
+        NETOS_PRINT_STD_GREEN_COLOR("initial I value not entered\n");
         usage(argv[0]);
         return -1;
     }
-
-    lms_op(opt);
 
     return 0;
 }
@@ -258,5 +272,9 @@ int main(int argc, char **argv)
     if (ret != 0) {
         return -1;
     }
+
+    lms_op(&opt);
+
+    return 0;
 }
 
