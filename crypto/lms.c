@@ -551,6 +551,16 @@ netos_status_t lms_generate_signature(void *ptr,
     uint32_t h;
     netos_status_t ret;
 
+    if ((priv_key->lmots_type < NETOS_LMOTS_SHA256_N32_W1) ||
+        (priv_key->lmots_type > NETOS_LMOTS_SHA256_N32_W8)) {
+        return NETOS_STATUS_CRYPTO_LMS_INVAL_LMOTS_TYPE;
+    }
+
+    if ((priv_key->lms_type < NETOS_LMS_SHA256_M32_H5) ||
+        (priv_key->lms_type > NETOS_LMS_SHA256_M32_H25)) {
+        return NETOS_STATUS_CRYPTO_LMS_INVAL_LMS_TYPE;
+    }
+
     w = lmots_typecodes[priv_key->lmots_type - 1].w;
     ls = lmots_typecodes[priv_key->lmots_type - 1].ls;
     p = lmots_typecodes[priv_key->lmots_type - 1].p;

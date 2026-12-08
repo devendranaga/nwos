@@ -93,6 +93,22 @@ static void lms_op(struct lms_cmd_opt *opt)
         return;
     }
 
+    fprintf(stderr, "\"Public Key\":\n");
+    fprintf(stderr, "{\n");
+    fprintf(stderr, "\t \"LMS Type\": \"0x%08x\",\n", pub_key.lms_type);
+    fprintf(stderr, "\t \"LMOTS Type\": \"0x%08x\",\n", pub_key.lmots_type);
+    fprintf(stderr, "\t \"I\": \"");
+    for (i = 0; i < NETOS_LMS_I_LEN; i ++) {
+        fprintf(stderr, "%02x", pub_key.I[i]);
+    }
+    fprintf(stderr, "\",\n");
+    fprintf(stderr, "\t \"T_1\": \"");
+    for (i = 0; i < NETOS_LMS_HASH_LEN; i ++) {
+        fprintf(stderr, "%02x", pub_key.T_1[i]);
+    }
+    fprintf(stderr, "\"\n");
+    fprintf(stderr, "}\n");
+
     ret = lms_generate_signature(ctx, &priv_key, hash, NETOS_LMS_HASH_LEN, &sig);
     if (ret != NETOS_STATUS_SUCCESS) {
         return;
@@ -145,17 +161,29 @@ static void lms_op(struct lms_cmd_opt *opt)
         }
     }
     fprintf(stderr, "}\n");
+
+    netos_lms_deinit_context(ctx);
+
+    if (opt->sign_file) {
+        free(opt->sign_file);
+    }
+    if (opt->verify_file) {
+        free(opt->verify_file);
+    }
+    if (opt->I) {
+        free(opt->I);
+    }
 }
 
 static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
 {
     int ret;
 
-    opt->sign_file = NULL;
-    opt->verify_file = NULL;
-    opt->lmots_type = 0;
-    opt->lms_type = 0;
-    opt->q = 0;
+    opt->sign_file      = NULL;
+    opt->verify_file    = NULL;
+    opt->lmots_type     = 0;
+    opt->lms_type       = 0;
+    opt->q              = 0;
 
     if (argc == 1) {
         usage(argv[0]);
@@ -201,6 +229,12 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
                 usage(argv[0]);
                 return -1;
         }
+    }
+
+    if (!opt->I) {
+        fprintf(stderr, "initial I value not entered\n");
+        usage(argv[0]);
+        return -1;
     }
 
     lms_op(opt);
