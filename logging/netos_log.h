@@ -66,6 +66,20 @@ typedef enum netos_log_level {
 } while (0)
 
 /**
+ * @brief - print in green.
+ *
+ * @param [in] fmt - format.
+ */
+#define NETOS_PRINT_STD_GREEN_COLOR_FP(fp, __fmt,...) do{\
+    if (fp == stderr) {\
+        fprintf(fp, \
+                NETOS_ANSI_COLOR_GREEN __fmt NETOS_ANSI_COLOR_RESET, ##__VA_ARGS__);\
+    } else {\
+        fprintf(fp, __fmt, ##__VA_ARGS__);\
+    }\
+} while (0)
+
+/**
  * @brief - print in magenta.
  *
  * @param [in] fmt - format.
