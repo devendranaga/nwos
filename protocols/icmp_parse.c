@@ -154,7 +154,7 @@ netos_icmp_decode_timestamp_req(netos_icmp_hdr_t *icmp_hdr,
     pkt_buffer_decode_4_bytes(pkt_buf, &icmp_hdr->ts_req.transmit_ts);
 
     // generally will not contain extra length, if it has, drop the frame.
-    uint16_t remaining_len = pkt_buffer_remaining_rx_len(pkt_buf);
+    uint32_t remaining_len = pkt_buffer_remaining_rx_len(pkt_buf);
     if (remaining_len != 0) {
         NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
                                    NETOS_EVENT_TYPE_DENY,
@@ -182,7 +182,7 @@ netos_icmp_decode_timestamp_reply(netos_icmp_hdr_t *icmp_hdr,
     pkt_buffer_decode_4_bytes(pkt_buf, &icmp_hdr->ts_reply.receive_ts);
     pkt_buffer_decode_4_bytes(pkt_buf, &icmp_hdr->ts_reply.transmit_ts);
 
-    uint16_t remaining_len = pkt_buffer_remaining_rx_len(pkt_buf);
+    uint32_t remaining_len = pkt_buffer_remaining_rx_len(pkt_buf);
     if (remaining_len != 0) {
         NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
                                    NETOS_EVENT_TYPE_DENY,
@@ -341,7 +341,7 @@ netos_status_t netos_icmp_decode(netos_icmp_hdr_t *icmp_hdr, pkt_buffer_t *pkt_b
 {
     netos_status_t ret;
     uint32_t i;
-    uint16_t start_off;
+    uint32_t start_off;
 
     // check for short header length
     if (pkt_buffer_has_short_rx_len(pkt_buf, NETOS_ICMP_HDR_LEN)) {
@@ -394,7 +394,7 @@ netos_status_t netos_icmp_decode(netos_icmp_hdr_t *icmp_hdr, pkt_buffer_t *pkt_b
 netos_status_t netos_icmp_encode(netos_icmp_hdr_t *icmp_hdr, pkt_buffer_t *pkt_buf)
 {
     uint32_t start_off = 0;
-    uint16_t checksum_off = 0;
+    uint32_t checksum_off = 0;
     netos_status_t ret = NETOS_STATUS_ICMP_MALFORMED_PKT;
     uint32_t i;
 

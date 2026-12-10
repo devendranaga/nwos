@@ -38,7 +38,7 @@ typedef struct {
     uint16_t    identifier;
     uint16_t    seq_no;
     uint8_t     *data;
-    uint16_t    data_len;
+    uint32_t    data_len;
 } netos_icmp6_echo_req_t;
 
 /**
@@ -48,7 +48,7 @@ typedef struct {
     uint16_t    identifier;
     uint16_t    seq_no;
     uint8_t     *data;
-    uint16_t    data_len;
+    uint32_t    data_len;
 } netos_icmp6_echo_reply_t;
 
 typedef struct {

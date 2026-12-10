@@ -12,7 +12,7 @@ uint16_t netos_ip_checksum(netos_checksum_t *chksum)
     uint32_t i;
 
     for (i = 0; i < chksum->len; i += 2) {
-        checksum += (chksum->buffer[i] << 8) + (chksum->buffer[i + 1]);
+        checksum += (uint32_t)((chksum->buffer[i] << 8) + (chksum->buffer[i + 1]));
     }
 
     if (chksum->len % 2 != 0) {
@@ -23,7 +23,7 @@ uint16_t netos_ip_checksum(netos_checksum_t *chksum)
         checksum = (checksum & 0xFFFF) + (checksum >> 16);
     }
 
-    return ~checksum;
+    return ~(uint16_t)checksum;
 }
 
 uint16_t netos_l4_checksum(netos_checksum_t *chksum)
@@ -68,10 +68,10 @@ uint16_t netos_l4_checksum(netos_checksum_t *chksum)
     }
 
     if (checksum32 > 0xFFFF) {
-        checksum32 = ((checksum32 & 0xFFFF0000) >> 16) + (checksum32 & 0x0000FFFF);
+        checksum32 = (uint32_t)(((checksum32 & 0xFFFF0000) >> 16) + (checksum32 & 0x0000FFFF));
     }
 
-    return ~checksum32;
+    return ~(uint16_t)checksum32;
 }
 
 

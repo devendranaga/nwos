@@ -15,7 +15,7 @@ netos_ipv6_decode_hop_by_hop_opt(netos_ipv6_hdr_t *ipv6_hdr,
     uint8_t opt = 0;
     uint16_t opt_len = 0;
     uint16_t pad_bytes = 0;
-    uint16_t remaining_len = 0;
+    uint32_t remaining_len = 0;
 
     ipv6_hdr->options.valid_options |= NETOS_IPV6_OPT_HOP_BY_HOP_VALID;
     pkt_buffer_decode_byte(pkt_buf, &ipv6_hdr->nh);

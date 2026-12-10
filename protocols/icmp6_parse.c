@@ -5,7 +5,7 @@
 static netos_status_t netos_icmp6_decode_echo_req(netos_icmp6_hdr_t *icmp6_hdr,
                                                   pkt_buffer_t *pkt_buf)
 {
-    uint16_t remaining_len;
+    uint32_t remaining_len;
 
     if (pkt_buffer_has_short_rx_len(pkt_buf, NETOS_ICMP6_ECHO_LEN)) {
         return NETOS_STATUS_ICMP6_MALFORMED_PKT;
@@ -28,7 +28,7 @@ static netos_status_t netos_icmp6_decode_echo_req(netos_icmp6_hdr_t *icmp6_hdr,
 static netos_status_t netos_icmp6_decode_echo_reply(netos_icmp6_hdr_t *icmp6_hdr,
                                                     pkt_buffer_t *pkt_buf)
 {
-    uint16_t remaining_len;
+    uint32_t remaining_len;
 
     if (pkt_buffer_has_short_rx_len(pkt_buf, NETOS_ICMP6_ECHO_LEN)) {
         return NETOS_STATUS_ICMP6_MALFORMED_PKT;

@@ -25,7 +25,7 @@ netos_status_t netos_vlan_encode(const netos_vlan_hdr_t *vlan_hdr,
     pkt_buf->buffer[pkt_buf->offset] = (vlan_hdr->pcp << 5);
     pkt_buf->buffer[pkt_buf->offset] |= (vlan_hdr->dei << 4);
     pkt_buf->buffer[pkt_buf->offset] |= ((vlan_hdr->vlan_id & 0x0F00) >> 8);
-    pkt_buf->buffer[pkt_buf->offset + 1] = (vlan_hdr->vlan_id & 0x00FF);
+    pkt_buf->buffer[pkt_buf->offset + 1] = (uint8_t)(vlan_hdr->vlan_id & 0x00FF);
 
     pkt_buf->offset += 2;
 

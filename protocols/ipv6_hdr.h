@@ -44,10 +44,10 @@ typedef struct {
  * |-----------------------------------------------------|
  */
 typedef struct {
-    uint8_t     version     :4;
-    uint8_t     dscp        :6;
-    uint8_t     ecn         :2;
-    uint32_t    flow_lable  :20;
+    uint8_t     version;
+    uint8_t     dscp;
+    uint8_t     ecn;
+    uint32_t    flow_lable;
     uint16_t    payload_len;
     uint8_t     nh;
     uint8_t     hop_limit;

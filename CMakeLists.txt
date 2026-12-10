@@ -23,6 +23,16 @@ elseif(COMPILER_ARM)
 endif()
 
 set(CMAKE_C_FLAGS "-Wall -Werror -Werror=format -Wextra -Wno-unused-parameter -Os")
+#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wconversion -Wsign-conversion") # implicit conversion
+#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wcast-qual") # casting qualifiers
+#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wstrict-prototypes -Wold-style-definition") # prototypes
+#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wshadow -Wundef -Wformat=2 -Wnull-dereference") # format checks
+#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough") # missing break in switch
+
+#if(COMPILER_GCC)
+    #    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wlogical-op -Wduplicated-cond -Wduplicated-branches") # missing break in switch
+    #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fanalyzer") # path sensitive static analysis
+#endif()
 
 if(DEBUG)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -ggdb")
@@ -262,9 +272,9 @@ set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
     ${CMAKE_SOURCE_DIR}/rust/pktdump/target
     ${CMAKE_SOURCE_DIR}/rust/linux_abs/target)
 
-add_test(NAME dummy_iface_setup
-    COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/gen_interfaces.py create dummy 1)
-set_tests_properties(dummy_iface_setup PROPERTIES FIXTURES_SETUP dummy_iface)
+#add_test(NAME dummy_iface_setup
+#    COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/gen_interfaces.py create dummy 1)
+#set_tests_properties(dummy_iface_setup PROPERTIES FIXTURES_SETUP dummy_iface)
 
 #add_test(NAME dummy_iface_cleanup
 #    COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/gen_interfaces.py delete dummy 1)

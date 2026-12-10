@@ -18,11 +18,11 @@ extern "C" {
 /**
  * @brief - Defines IPv4 Flags.
  */
-typedef struct __attribute__ ((__packed__)) {
-    uint8_t     reserved            :1;
-    uint8_t     dont_fragment       :1;
-    uint8_t     more_fragment       :1;
-    uint16_t    frag_off            :13;
+typedef struct {
+    bool        reserved;
+    uint8_t     dont_fragment;
+    uint8_t     more_fragment;
+    uint16_t    frag_off;
 } netos_ipv4_flags_t;
 
 /**
@@ -43,10 +43,10 @@ typedef struct __attribute__ ((__packed__)) {
  * |--------------------------------------------------|
  */
 typedef struct netos_ipv4_hdr {
-    uint8_t             version         :4;
-    uint8_t             header_len      :4;
-    uint8_t             dscp            :6;
-    uint8_t             ecn             :2;
+    uint8_t             version;
+    uint8_t             header_len;
+    uint8_t             dscp;
+    uint8_t             ecn;
     uint16_t            total_len;
     uint16_t            identification;
     bool                gen_checksum;

@@ -23,7 +23,7 @@ netos_status_t netos_ipv4_decode(netos_ipv4_hdr_t *ipv4_hdr, pkt_buffer_t *pkt_b
 
     pkt_buf->ipv4_offset = pkt_buf->offset;
 
-    ipv4_hdr->version = (pkt_buf->buffer[pkt_buf->offset] & 0xF0) >> 4;
+    ipv4_hdr->version = (uint8_t)(pkt_buf->buffer[pkt_buf->offset] & 0xF0) >> 4;
     if (ipv4_hdr->version != NETOS_IPV4_VERSION) { /* invalid IPv4 version. */
         NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
                                    NETOS_EVENT_TYPE_DENY,
@@ -145,7 +145,7 @@ netos_status_t netos_ipv4_encode(netos_ipv4_hdr_t *ipv4_hdr, pkt_buffer_t *pkt_b
     pkt_buf->buffer[pkt_buf->offset] |= (ipv4_hdr->flags.frag_off & 0x1f00) >> 8;
     pkt_buf->offset ++;
 
-    pkt_buf->buffer[pkt_buf->offset] = ipv4_hdr->flags.frag_off & 0x00FF;
+    pkt_buf->buffer[pkt_buf->offset] = (uint8_t)(ipv4_hdr->flags.frag_off & 0x00FF);
     pkt_buf->offset ++;
 
     pkt_buffer_encode_byte(pkt_buf, ipv4_hdr->ttl);

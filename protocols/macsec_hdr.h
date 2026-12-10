@@ -29,7 +29,7 @@ typedef struct netos_macsec_hdr {
     uint8_t                 sci[NETOS_MACSEC_SCI_LEN];
     uint32_t                pn;
     uint16_t                ethertype;
-    uint16_t                data_len;
+    uint32_t                data_len;
     uint8_t                 *data;
     uint16_t                hdr_len;
     uint8_t                 icv[NETOS_MACSEC_ICV_LEN];

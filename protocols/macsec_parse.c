@@ -4,7 +4,8 @@
 #include "macsec_hdr.h"
 #include "event_info.h"
 
-netos_status_t netos_macsec_decode(netos_macsec_hdr_t *macsec_hdr, pkt_buffer_t *pkt_buf)
+netos_status_t netos_macsec_decode(netos_macsec_hdr_t *macsec_hdr,
+                                   pkt_buffer_t *pkt_buf)
 {
     netos_status_t ret = NETOS_STATUS_SUCCESS;
 
@@ -62,7 +63,7 @@ netos_status_t netos_macsec_decode(netos_macsec_hdr_t *macsec_hdr, pkt_buffer_t 
         return NETOS_STATUS_MACSEC_MALFORMED_PKT;
     }
 
-    uint16_t icv_offset  = pkt_buf->rx_len - NETOS_MACSEC_ICV_LEN;
+    uint32_t icv_offset  = pkt_buf->rx_len - NETOS_MACSEC_ICV_LEN;
     pkt_buf->rx_len     -= NETOS_MACSEC_ICV_LEN;
     memcpy(macsec_hdr->icv,
            &pkt_buf->buffer[icv_offset], NETOS_MACSEC_ICV_LEN);

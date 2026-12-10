@@ -109,7 +109,7 @@ static inline void pkt_buffer_reset_lengths(pkt_buffer_t *pkt_buf)
     pkt_buf->tx_len = 0;
 }
 
-static inline uint16_t pkt_buffer_remaining_rx_len(pkt_buffer_t *pkt_buf)
+static inline uint32_t pkt_buffer_remaining_rx_len(pkt_buffer_t *pkt_buf)
 {
     if (pkt_buf->rx_len >= pkt_buf->offset) {
         return pkt_buf->rx_len - pkt_buf->offset;
