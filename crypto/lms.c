@@ -504,7 +504,7 @@ netos_status_t netos_lms_pack_signature(struct lms_signature *sig,
     off += 4;
 
     netos_memcpy_opt(sig->C, &buf[8], NETOS_LMS_HASH_LEN);
-    off = NETOS_LMS_HASH_LEN;
+    off += NETOS_LMS_HASH_LEN;
 
     netos_memcpy_opt(sig->sig, &buf[off], sig->sig_len);
     off += sig->sig_len;

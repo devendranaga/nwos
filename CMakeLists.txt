@@ -202,7 +202,7 @@ set_tests_properties(hash_table PROPERTIES TIMEOUT 10)
 add_test(NAME pcapng COMMAND netos_pcapng_test ${CMAKE_SOURCE_DIR}/tests/fixtures/test_no_options.pcapng)
 set_tests_properties(pcapng PROPERTIES TIMEOUT 10)
 
-add_test(NAME lms_test_vectors COMMAND netos_test_lms)
+add_test(NAME lms_test_vectors COMMAND netos_test_lms -o 3 -t 7 -q 0)
 set_tests_properties(lms_test_vectors PROPERTIES TIMEOUT 30)
 
 if(STATIC_BUILD)

@@ -2,6 +2,11 @@
 
 import sys
 import os
+import coloredlogs
+import logging
+
+logger = logging.getLogger(__name__)
+coloredlogs.install(level="DEBUG", logger=logger)
 
 ## Creates dummy interface and brings it up
 def create_interface(ifname):
@@ -17,7 +22,7 @@ def delete_interface(ifname):
     os.system(cmd)
 
 if len(sys.argv) != 4:
-    print("<gen_interfaces> <create/delete> <ifname-pattern> <num interfaces>")
+    logger.info("<gen_interfaces> <create/delete> <ifname-pattern> <num interfaces>")
     exit(1)
 
 ifname_str = sys.argv[2]

@@ -1,10 +1,12 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <getopt.h>
 #include "netos_status.h"
 #include "lms.h"
 
-int main()
+int main(int argc, char **argv)
 {
     void *ctx;
     netos_status_t ret;
@@ -89,6 +91,24 @@ int main()
 
     struct lms_pub_key pub_key;
     struct lms_priv_key priv_key;
+    uint32_t q;
+    uint32_t lmots_type;
+    uint32_t lms_type;
+    int res;
+
+    while ((res = getopt(argc, argv, "q:o:t:")) != -1) {
+        switch (res) {
+            case 'q':
+                q = atoi(optarg);
+            break;
+            case 'o':
+                lmots_type = atoi(optarg);
+            break;
+            case 't':
+                lms_type = atoi(optarg);
+            break;
+        }
+    }
 
     ctx = netos_lms_init_context();
     if (!ctx) {
@@ -96,10 +116,10 @@ int main()
     }
 
     priv_key.levels = 0;
-    priv_key.lmots_type = NETOS_LMOTS_SHA256_N32_W4;
-    priv_key.lms_type = NETOS_LMS_SHA256_M32_H15;
+    priv_key.lmots_type = lmots_type;
+    priv_key.lms_type = lms_type;
     memcpy(priv_key.I, i, sizeof(i));
-    priv_key.q = 0;
+    priv_key.q = q;
     memcpy(priv_key.seed, seed, sizeof(seed));
 
     ret = lms_set_priv_key(ctx, &priv_key);
