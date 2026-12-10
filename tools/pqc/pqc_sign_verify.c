@@ -213,6 +213,7 @@ static void lms_op(struct lms_cmd_opt *opt)
         fp = fopen(opt->output_file, "w");
         if (!fp) {
             NETOS_PRINT_STD_ERROR_COLOR("cannot open %s\n", opt->output_file);
+            return;
         }
     }
 
@@ -320,6 +321,8 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
     opt->output_file    = NULL;
     opt->priv_key       = NULL;
     opt->gen_priv_key   = false;
+    opt->lmots_type     = 0;
+    opt->lms_type       = 0;
 
     if (argc == 1) {
         usage(argv[0]);
@@ -345,9 +348,23 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
             break;
             case 'o':
                 opt->lmots_type = atoi(optarg);
+                if ((opt->lmots_type < NETOS_LMOTS_SHA256_N32_W1) ||
+                    (opt->lmots_type > NETOS_LMOTS_SHA256_N32_W8)) {
+                    NETOS_PRINT_STD_ERROR_COLOR("invalid LMOTS Type %d\n",
+                                                opt->lmots_type);
+                    usage(argv[0]);
+                    return -1;
+                }
             break;
             case 't':
                 opt->lms_type = atoi(optarg);
+                if ((opt->lms_type < NETOS_LMS_SHA256_M32_H5) ||
+                    (opt->lms_type > NETOS_LMS_SHA256_M32_H25)) {
+                    NETOS_PRINT_STD_ERROR_COLOR("invalid LMS Type %d\n",
+                                                opt->lms_type);
+                    usage(argv[0]);
+                    return -1;
+                }
             break;
             default:
                 usage(argv[0]);

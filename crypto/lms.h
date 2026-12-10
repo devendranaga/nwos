@@ -85,5 +85,10 @@ netos_status_t lms_verify_signature(void *ptr,
 
 void netos_lms_deinit_context(void *ptr);
 
+uint32_t netos_lms_get_signature_len(struct lms_signature *sig);
+
+netos_status_t netos_lms_pack_signature(struct lms_signature *sig,
+                                        uint8_t *buf, uint32_t buf_len);
+
 #endif
 

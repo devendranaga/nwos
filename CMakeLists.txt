@@ -80,6 +80,7 @@ SET(PLATFORM_SRC
     ./common/queue.c
     ./common/ring.c
     ./common/common.c
+    ./common/mem_ops.c
     ./logging/netos_log.c)
 
 set(CRYPTO_SRC
@@ -219,7 +220,7 @@ add_executable(netctl ${TOOL_NETCTL_SRC})
 target_link_libraries(netctl PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
 
 add_executable(lms_sign_verify ${TOOL_PQC_SRC})
-target_link_libraries(lms_sign_verify PRIVATE netos netos_crypto ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
+target_link_libraries(lms_sign_verify PRIVATE netos_crypto netos ${CRYPTO_LINKER_FLAGS} readline tinfo ncurses pthread m)
 
 add_executable(netosd ${NETOS_SRC})
 

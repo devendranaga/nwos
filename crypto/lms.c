@@ -4,6 +4,7 @@
 #include <string.h>
 #include "crypto_rng.h"
 #include "crypto_ctx.h"
+#include "mem_ops.h"
 #include "netos_status.h"
 #include "lms.h"
 
@@ -99,6 +100,14 @@ static void lms_hexdump(const char *msg, uint8_t *buf, uint32_t buf_len)
 
 }
 #endif
+
+static inline void netos_lms_put_u32(uint8_t *buf, uint32_t v)
+{
+    buf[0] = (v & 0xFF000000) >> 24;\
+    buf[1] = (v & 0x00FF0000) >> 16;\
+    buf[2] = (v & 0x0000FF00) >> 8;\
+    buf[3] = (v & 0x000000FF);\
+}
 
 void *netos_lms_init_context()
 {
@@ -462,6 +471,50 @@ err:
     }
 
     return ret;
+}
+
+uint32_t netos_lms_get_signature_len(struct lms_signature *sig)
+{
+    uint32_t h;
+
+    if (!sig) {
+        return 0;
+    }
+
+    h = lms_typecodes[sig->lms_type - NETOS_LMS_SHA256_M32_H5].h;
+
+    return 4 + 4 + NETOS_LMS_HASH_LEN + sig->sig_len + 4 + h * NETOS_LMS_HASH_LEN;
+}
+
+netos_status_t netos_lms_pack_signature(struct lms_signature *sig,
+                                        uint8_t *buf, uint32_t buf_len)
+{
+    uint32_t h = lms_typecodes[sig->lms_type - NETOS_LMS_SHA256_M32_H5].h;
+    uint32_t sig_buf_len = netos_lms_get_signature_len(sig);
+    uint32_t off = 0;
+
+    if (sig_buf_len > buf_len) {
+        return NETOS_STATUS_CRYPTO_BUFFER_LEN_TOO_SMALL;
+    }
+
+    netos_lms_put_u32(&buf[0], sig->q);
+    off += 4;
+
+    netos_lms_put_u32(&buf[off], sig->lmots_type);
+    off += 4;
+
+    netos_memcpy_opt(sig->C, &buf[8], NETOS_LMS_HASH_LEN);
+    off = NETOS_LMS_HASH_LEN;
+
+    netos_memcpy_opt(sig->sig, &buf[off], sig->sig_len);
+    off += sig->sig_len;
+
+    netos_lms_put_u32(&buf[off], sig->lms_type);
+    off += 4;
+
+    netos_memcpy_opt(sig->path, &buf[off], h * NETOS_LMS_HASH_LEN);
+
+    return NETOS_STATUS_SUCCESS;
 }
 
 netos_status_t lms_generate_signature(void *ptr,
