@@ -34,6 +34,7 @@ static netos_status_t netos_parse_cmdargs(int argc, char **argv, netos_cmdargs_t
     while ((ret = getopt(argc, argv, "f:")) != -1) {
         switch (ret) {
             case 'f':
+                if (cmdargs->config_file) { free(cmdargs->config_file); }
                 cmdargs->config_file = strdup(optarg);
             break;
             default:

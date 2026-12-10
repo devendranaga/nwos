@@ -315,6 +315,14 @@ static void usage(const char *progname)
     netos_log_info("%s <-p unix socket path> <-s netosd socket path>\n");
 }
 
+static void netos_netctl_free_cmdargs(netos_netctl_t *ctl)
+{
+    if (ctl) {
+        if (ctl->serv_path) { free(ctl->serv_path); }
+        if (ctl->path) { free(ctl->path); }
+    }
+}
+
 static int netos_netctl_parse_cmdargs(netos_netctl_t *ctl,
                                       int argc,
                                       char **argv)
@@ -327,9 +335,11 @@ static int netos_netctl_parse_cmdargs(netos_netctl_t *ctl,
     while ((ret = getopt(argc, argv, "p:s:")) != -1) {
         switch (ret) {
             case 'p':
+                if (ctl->path) { free(ctl->path); }
                 ctl->path = strdup(optarg);
             break;
             case 's':
+                if (ctl->serv_path) { free(ctl->serv_path); }
                 ctl->serv_path = strdup(optarg);
             break;
             default:
@@ -340,7 +350,8 @@ static int netos_netctl_parse_cmdargs(netos_netctl_t *ctl,
 
     if (!ctl->serv_path || !ctl->path) {
         usage(argv[0]);
-        exit(1);
+        netos_netctl_free_cmdargs(ctl);
+        return -1;
     }
 
     return 0;
@@ -358,6 +369,7 @@ int main(int argc, char **argv)
 
     ret = netos_netctl_init(&ctl);
     if (ret != 0) {
+        netos_netctl_free_cmdargs(&ctl);
         return ret;
     }
 
@@ -365,12 +377,7 @@ int main(int argc, char **argv)
 
     netos_netctl_deinit(&ctl);
 
-    if (ctl.path) {
-        free(ctl.path);
-    }
-    if (ctl.serv_path) {
-        free(ctl.serv_path);
-    }
+    netos_netctl_free_cmdargs(&ctl);
 
     return 0;
 }

@@ -150,17 +150,14 @@ netos_status_t netos_arp_rx_process(pkt_buffer_t *pkt_buf,
 
             *sender_protocol_addr = pkt_parser->arp_hdr.sender_protocol_addr;
 
-            // create the entry into the ARP cache
-            if (pkt_parser->arp_hdr.sender_protocol_addr != 0) {
-                memcpy(entry->mac, pkt_parser->eh.src, NETOS_MACADDR_LEN);
-                entry->in_intf = pkt_buf->in_intf;
-                entry->ipaddr = pkt_parser->arp_hdr.sender_protocol_addr;
-                clock_gettime(CLOCK_REALTIME, &entry->last_updated);
+            memcpy(entry->mac, pkt_parser->eh.src, NETOS_MACADDR_LEN);
+            entry->in_intf = pkt_buf->in_intf;
+            entry->ipaddr = pkt_parser->arp_hdr.sender_protocol_addr;
+            clock_gettime(CLOCK_REALTIME, &entry->last_updated);
 
-                netos_hash_item_add(arp_protocol.arp_cache,
-                                    sender_protocol_addr,
-                                    entry);
-            }
+            netos_hash_item_add(arp_protocol.arp_cache,
+                                sender_protocol_addr,
+                                entry);
         } else {
             // update it
             clock_gettime(CLOCK_REALTIME, &entry->last_updated);

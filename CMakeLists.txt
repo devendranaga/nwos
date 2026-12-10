@@ -29,10 +29,10 @@ set(CMAKE_C_FLAGS "-Wall -Werror -Werror=format -Wextra -Wno-unused-parameter -O
 #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wshadow -Wundef -Wformat=2 -Wnull-dereference") # format checks
 #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough") # missing break in switch
 
-#if(COMPILER_GCC)
-    #    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wlogical-op -Wduplicated-cond -Wduplicated-branches") # missing break in switch
+if(COMPILER_GCC)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wlogical-op -Wduplicated-cond -Wduplicated-branches") # missing break in switch
     #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fanalyzer") # path sensitive static analysis
-#endif()
+endif()
 
 if(DEBUG)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -ggdb")

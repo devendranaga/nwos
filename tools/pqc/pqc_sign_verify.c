@@ -333,15 +333,19 @@ static int lms_parse_cmdargs(int argc, char **argv, struct lms_cmd_opt *opt)
     while ((ret = getopt(argc, argv, "s:v:f:p:go:t:")) != -1) {
         switch (ret) {
             case 's':
+                if (opt->sign_file) { free(opt->sign_file); }
                 opt->sign_file = strdup(optarg);
             break;
             case 'v':
+                if (opt->verify_file) { free(opt->verify_file); }
                 opt->verify_file = strdup(optarg);
             break;
             case 'f':
+                if (opt->output_file) { free(opt->output_file); }
                 opt->output_file = strdup(optarg);
             break;
             case 'p':
+                if (opt->priv_key) { free(opt->priv_key); }
                 opt->priv_key = strdup(optarg);
             break;
             case 'g':

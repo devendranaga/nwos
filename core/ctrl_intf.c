@@ -171,6 +171,7 @@ err:
         if (ctx->path) {
             free(ctx->path);
         }
+        free(ctx);
     }
 
     return NULL;
