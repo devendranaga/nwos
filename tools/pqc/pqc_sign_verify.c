@@ -7,6 +7,7 @@
 #include "lms.h"
 #include "crypto_rng.h"
 #include "crypto_ctx.h"
+#include "mem_ops.h"
 #include "netos_log.h"
 
 struct lms_cmd_opt {

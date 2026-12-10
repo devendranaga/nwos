@@ -1,10 +1,12 @@
 #include <stdint.h>
 #include "mem_ops.h"
 
-uint32_t netos_memcmp_opt(const uint8_t *src, const uint8_t *dst, uint32_t src_len)
+uint32_t netos_memcmp_opt(volatile const uint8_t *src,
+                          volatile const uint8_t *dst,
+                          uint32_t src_len)
 {
     uint32_t count = src_len / 8;
-    uint32_t diff = 0;
+    uint64_t diff = 0;
     uint32_t i;
     uint32_t mod_len;
 
@@ -25,10 +27,12 @@ uint32_t netos_memcmp_opt(const uint8_t *src, const uint8_t *dst, uint32_t src_l
         diff |= src[i] ^ dst[i];
     }
 
-    return (diff == 0) ? 1: 0;
+    __asm__ volatile ("" : "+r"(diff) : : "memory");
+
+    return (diff == 0);
 }
 
-uint32_t netos_memcpy_opt(const uint8_t *src, uint8_t *dst, uint32_t len)
+uint32_t netos_memcpy_opt(uint8_t *dst, const uint8_t *src, uint32_t len)
 {
     uint32_t count = len / 8;
     uint32_t i;
@@ -38,7 +42,7 @@ uint32_t netos_memcpy_opt(const uint8_t *src, uint8_t *dst, uint32_t len)
         return 0;
     }
 
-    uint64_t *src_64 = (uint64_t *)src;
+    const uint64_t *src_64 = (uint64_t *)src;
     uint64_t *dst_64 = (uint64_t *)dst;
 
     for (i = 0; i < count; i ++) {
@@ -55,6 +59,8 @@ uint32_t netos_memcpy_opt(const uint8_t *src, uint8_t *dst, uint32_t len)
 }
 
 #if 0
+#include <stdio.h>
+
 int main()
 {
     uint8_t a[] = {

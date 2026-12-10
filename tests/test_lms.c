@@ -91,9 +91,9 @@ int main(int argc, char **argv)
 
     struct lms_pub_key pub_key;
     struct lms_priv_key priv_key;
-    uint32_t q;
-    uint32_t lmots_type;
-    uint32_t lms_type;
+    uint32_t q = 0;
+    uint32_t lmots_type = 0;
+    uint32_t lms_type = 0;
     int res;
 
     while ((res = getopt(argc, argv, "q:o:t:")) != -1) {
