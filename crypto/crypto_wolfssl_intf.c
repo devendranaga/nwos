@@ -341,12 +341,13 @@ static netos_status_t netos_wolfssl_sha256_file(const char *file, uint8_t *hash)
     ret = wc_Sha256Final(&sha_ctx, hash);
     if (ret != 0) {
         res = NETOS_STATUS_CRYPTO_WOLFSSL_HASH_FINAL_FAILURE;
-        goto err;
+    } else {
+        res = NETOS_STATUS_SUCCESS;
     }
 
     wc_Sha256Free(&sha_ctx);
 
-    return NETOS_STATUS_SUCCESS;
+    return res;
 
 err:
     close(fd);

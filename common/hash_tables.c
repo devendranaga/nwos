@@ -60,9 +60,16 @@ netos_status_t netos_hash_item_add(netos_hash_table_t *hash_table, void *key, vo
     entry->key = key;
     entry->val = val;
 
-    if (!item) {
+#if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 10)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wanalyzer-malloc-leak"
+#endif
+// ownership stays in hash_table->items[index]
+    if (!hash_table->items[index]) {
         hash_table->items[index] = entry;
-        return NETOS_STATUS_SUCCESS;
+#if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 10)
+#pragma GCC diagnostic pop
+#endif
     } else {
         prev = item;
         while (item) {
