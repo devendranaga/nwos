@@ -11,7 +11,7 @@ netos_status_t netos_ring_init(netos_ring_t *ring, uint32_t size)
         return NETOS_STATUS_RING_INVAL_ARGS;
     }
 
-    ring->items = calloc(1, sizeof(void *) * size);
+    ring->items = calloc(size, sizeof(void *));
     if (!ring->items) {
         return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
@@ -53,12 +53,13 @@ void netos_ring_deinit(netos_ring_t *ring)
         return;
     }
 
-    if (ring->items) {
-        free(ring->items);
-    }
-
     ring->wr_index = 0;
     ring->rd_index = 0;
     ring->size = 0;
+
+    if (ring->items) {
+        free(ring->items);
+        ring->items = NULL;
+    }
 }
 

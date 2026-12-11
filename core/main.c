@@ -46,6 +46,13 @@ static netos_status_t netos_parse_cmdargs(int argc, char **argv, netos_cmdargs_t
     return NETOS_STATUS_SUCCESS;
 }
 
+static void netos_free_cmdargs(netos_cmdargs_t *cmdargs)
+{
+    if (cmdargs) {
+        if (cmdargs->config_file) { free(cmdargs->config_file); }
+    }
+}
+
 static void *netos_intf_rx_callback(void *cbdata)
 {
     netos_intf_t *intf = cbdata;
@@ -352,6 +359,7 @@ static void netos_deinitialize_interface(netos_intf_t *intf,
             if (intf->parser_thr->ifname) {
                 free(intf->parser_thr->ifname);
             }
+            netos_ring_deinit(&intf->parser_thr->parse_ring);
             free(intf->parser_thr);
         }
         if (intf->raw) {
@@ -408,6 +416,8 @@ static void netos_deinitialize_protocols(netos_gcd_ctx_t *gcd_ctx)
     netos_ip_deinitialize();
 
     netos_arp_protocol_deinit();
+
+    netos_macsec_deinit();
 }
 
 /**
@@ -584,6 +594,8 @@ int main(int argc, char **argv)
     netos_swt_atu_deinit();
 
     netos_config_free(&ctx->config);
+
+    netos_free_cmdargs(&ctx->cmdargs);
 
     free(ctx);
 
