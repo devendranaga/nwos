@@ -20,7 +20,7 @@ netos_hash_table_t *netos_hash_table_init(uint32_t n_items, hash_fn hash, cmp_fn
     hash_table->hash    = hash;
     hash_table->cmp     = cmp;
 
-    hash_table->items = calloc(n_items, sizeof(netos_hash_item_t));
+    hash_table->items = calloc(n_items, sizeof(netos_hash_item_t *));
     if (!hash_table->items) {
         goto err;
     }
@@ -48,6 +48,10 @@ netos_status_t netos_hash_item_add(netos_hash_table_t *hash_table, void *key, vo
     netos_hash_item_t *item;
     netos_hash_item_t *prev;
     uint32_t index;
+
+    if (!hash_table || !key || !val) {
+        return NETOS_STATUS_HASH_TABLE_INVAL_INPUT;
+    }
 
     index = hash_table->hash(key) % hash_table->n_items;
     item = hash_table->items[index];

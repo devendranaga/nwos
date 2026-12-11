@@ -898,6 +898,33 @@ end:
     return NETOS_STATUS_CONFIG_INVAL_XML;
 }
 
+void netos_config_free(netos_config_t *config)
+{
+    uint32_t i;
+
+    if (config) {
+        for (i = 0; i < config->n_if_config; i ++) {
+            if (config->if_config[i].ifname) {
+                free(config->if_config[i].ifname);
+            }
+        }
+
+        netos_vlan_entry_t *entry;
+        netos_vlan_entry_t *prev;
+
+        entry = config->vlan_table_config.entries;
+
+        while (entry) {
+            prev = entry;
+            entry = entry->next;
+            NETOS_VLAN_ENTRY_FREE(prev);
+        }
+
+        NETOS_EVENT_CONFIG_FREE(config->event_config);
+        NETOS_FIREWALL_MODE_FREE(config->fw_config);
+    }
+}
+
 void netos_config_print(const netos_config_t *config)
 {
     uint32_t i;

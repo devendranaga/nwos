@@ -583,6 +583,8 @@ int main(int argc, char **argv)
     // deinitialize ATU
     netos_swt_atu_deinit();
 
+    netos_config_free(&ctx->config);
+
     free(ctx);
 
     return ret;
