@@ -512,7 +512,7 @@ netos_status_t netos_lms_pack_signature(struct lms_signature *sig,
     netos_lms_put_u32(&buf[off], sig->lms_type);
     off += 4;
 
-    netos_memcpy_opt(sig->path, &buf[off], h * NETOS_LMS_HASH_LEN);
+    netos_memcpy_opt(&buf[off], sig->path, h * NETOS_LMS_HASH_LEN);
 
     return NETOS_STATUS_SUCCESS;
 }
