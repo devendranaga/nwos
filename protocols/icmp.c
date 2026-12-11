@@ -121,7 +121,7 @@ static void netos_icmp_do_reply(netos_icmp_ctx_t *icmp_ctx,
 
     pkt_buffer_set_tx_len_default(tx_buf);
 
-    netos_egress_enque(pkt_buf->out_intf->egress_ctrl,
+    netos_egress_enque(tx_buf->out_intf->egress_ctrl,
                        NETOS_EGRESS_ALG_SP,
                        tx_buf);
 
