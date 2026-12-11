@@ -19,6 +19,11 @@ static bool netos_macsec_cmp(void *key1, void *key2)
     return false;
 }
 
+static bool netos_macsec_del(void *key, void *val)
+{
+    return true;
+}
+
 netos_status_t netos_macsec_init(netos_config_t *config,
                                  netos_gcd_ctx_t *gcd_ctx)
 {
@@ -185,5 +190,12 @@ err:
 netos_status_t netos_macsec_encode_frame(netos_macsec_secy_t *secy, pkt_buffer_t *pkt_buf, uint32_t buf_len)
 {
     return NETOS_STATUS_SUCCESS;
+}
+
+void netos_macsec_deinit()
+{
+    if (macsec_p.secy_table) {
+        netos_hash_table_deinit(macsec_p.secy_table, netos_macsec_del);
+    }
 }
 

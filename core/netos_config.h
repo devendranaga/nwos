@@ -74,6 +74,10 @@ typedef struct netos_vlan_entry {
     uint32_t    ingress_vid;
     uint32_t    egress_vid;
     struct netos_vlan_entry *next;
+#define NETOS_VLAN_ENTRY_FREE(__entry) {\
+    if (__entry->ifname) { free(__entry->ifname); }\
+    free(__entry);\
+}
 } netos_vlan_entry_t;
 
 typedef struct netos_vlan_table_config {
@@ -101,11 +105,17 @@ typedef struct netos_event_config {
     uint32_t    tx_timer_intvl_sec;
     bool        store_events;
     char        *storage_file;
+#define NETOS_EVENT_CONFIG_FREE(__evt_config) {\
+    if ((__evt_config).storage_file) { free((__evt_config).storage_file); }\
+}
 } netos_event_config_t;
 
 typedef struct netos_firewall_mode {
     bool        enable;
     char        *rule_file;
+#define NETOS_FIREWALL_MODE_FREE(__fw_config) {\
+    if ((__fw_config).rule_file) { free((__fw_config).rule_file); }\
+}
 } netos_firewall_mode_t;
 
 typedef struct netos_mirror_config {
@@ -150,6 +160,8 @@ netos_status_t netos_config_parse(netos_config_t *config, const char *config_pat
  * @return NETOS_STATUS_SUCESS on success and error code on failure.
  */
 void netos_config_print(const netos_config_t *config);
+
+void netos_config_free(netos_config_t *config);
 
 #endif
 

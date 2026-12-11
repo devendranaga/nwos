@@ -115,5 +115,7 @@ netos_status_t netos_macsec_create_rxsa(netos_macsec_secy_t *secy,
                                         uint64_t pn,
                                         netos_crypto_key_t *sak);
 
+void netos_macsec_deinit();
+
 #endif
 
