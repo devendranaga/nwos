@@ -6,7 +6,10 @@
 #include "pthread_intf.h"
 #include "cpu_affinity.h"
 
-netos_status_t netos_pthread_create(pthread_t *tid, int cpu_id, void *(*thread_cb)(void *), void *cbdata)
+netos_status_t netos_pthread_create(pthread_t *tid,
+                                    uint32_t cpu_id,
+                                    void *(*thread_cb)(void *),
+                                    void *cbdata)
 {
     netos_status_t ret = NETOS_STATUS_SUCCESS;
 

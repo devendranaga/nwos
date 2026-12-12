@@ -56,7 +56,7 @@ static void netos_free_cmdargs(netos_cmdargs_t *cmdargs)
 static void *netos_intf_rx_callback(void *cbdata)
 {
     netos_intf_t *intf = cbdata;
-    int ret;
+    ssize_t ret;
 
     netos_log_info("Rx thread for [%s] ready\n", intf->ifname);
 

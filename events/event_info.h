@@ -99,7 +99,7 @@ typedef struct netos_event_info {
         char                    ifname[15];
         uint64_t                sec;
         uint64_t                nsec;
-        uint32_t                frame_len;
+        uint16_t                frame_len;
         uint16_t                ethertype;
         union {
             struct {

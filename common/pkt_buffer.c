@@ -62,14 +62,14 @@ void pkt_buffer_decode_2_bytes(pkt_buffer_t *pkt_buf, uint16_t *u16)
     uint8_t *buf = pkt_buf->buffer;
     uint32_t offset = pkt_buf->offset;
 
-    *u16 = (buf[offset] << 8) | (buf[offset + 1]);
+    *u16 = (buf[offset] << 8u) | (buf[offset + 1]);
     pkt_buf->offset += 2;
 }
 
 void pkt_buffer_encode_2_bytes(pkt_buffer_t *pkt_buf, uint16_t u16)
 {
-    pkt_buf->buffer[pkt_buf->offset] = (u16 & 0xFF00) >> 8;
-    pkt_buf->buffer[pkt_buf->offset + 1] = (u16 & 0x00FF);
+    pkt_buf->buffer[pkt_buf->offset] = (uint8_t)((u16 & 0xFF00) >> 8u);
+    pkt_buf->buffer[pkt_buf->offset + 1] = (uint8_t)(u16 & 0x00FF);
     pkt_buf->offset += 2;
 }
 
@@ -78,17 +78,19 @@ void pkt_buffer_decode_4_bytes(pkt_buffer_t *pkt_buf, uint32_t *u32)
     uint8_t *buf = pkt_buf->buffer;
     uint32_t offset = pkt_buf->offset;
 
-    *u32 = ((uint32_t)(buf[offset]) << 24) | ((uint32_t)(buf[offset + 1]) << 16) |
-           ((uint32_t)(buf[offset + 2]) << 8) | (uint32_t)(buf[offset + 3]);
+    *u32 = ((uint32_t)(buf[offset]) << 24)     |
+           ((uint32_t)(buf[offset + 1]) << 16) |
+           ((uint32_t)(buf[offset + 2]) << 8)  |
+            (uint32_t)(buf[offset + 3]);
     pkt_buf->offset += 4u;
 }
 
 void pkt_buffer_encode_4_bytes(pkt_buffer_t *pkt_buf, uint32_t u32)
 {
-    pkt_buf->buffer[pkt_buf->offset] = (u32 & 0xFF000000) >> 24;
-    pkt_buf->buffer[pkt_buf->offset + 1] = (u32 & 0x00FF0000) >> 16;
-    pkt_buf->buffer[pkt_buf->offset + 2] = (u32 & 0x0000FF00) >> 8;
-    pkt_buf->buffer[pkt_buf->offset + 3] = (u32 & 0x000000FF);
+    pkt_buf->buffer[pkt_buf->offset]        = (uint8_t)((u32 & 0xFF000000) >> 24);
+    pkt_buf->buffer[pkt_buf->offset + 1]    = (uint8_t)((u32 & 0x00FF0000) >> 16);
+    pkt_buf->buffer[pkt_buf->offset + 2]    = (uint8_t)((u32 & 0x0000FF00) >> 8);
+    pkt_buf->buffer[pkt_buf->offset + 3]    = (uint8_t)(u32 & 0x000000FF);
     pkt_buf->offset += 4;
 }
 

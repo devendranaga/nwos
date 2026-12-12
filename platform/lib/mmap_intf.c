@@ -110,7 +110,7 @@ netos_mmap_file_io_t *netos_mmap_open_file_read(const char *filename)
         goto err;
     }
 
-    fileio->memory = mmap(NULL, st.st_size,
+    fileio->memory = mmap(NULL, (size_t)st.st_size,
                           PROT_READ,
                           MAP_SHARED,
                           fileio->fd, 0);

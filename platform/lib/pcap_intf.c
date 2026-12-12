@@ -31,7 +31,7 @@ netos_pcap_context_t *netos_pcap_open_file_to_read(const char *filename)
     }
 
     // map the entire file into the memory
-    ctx->mapped_memory = mmap(NULL, st.st_size,
+    ctx->mapped_memory = mmap(NULL, (size_t)st.st_size,
                               PROT_READ,
                               MAP_SHARED,
                               ctx->fd,
@@ -40,7 +40,7 @@ netos_pcap_context_t *netos_pcap_open_file_to_read(const char *filename)
         goto err;
     }
 
-    ctx->file_size = st.st_size;
+    ctx->file_size = (uint32_t)st.st_size;
     ctx->offset = 0;
     ctx->glob_hdr = (netos_pcap_global_header_t *)(ctx->mapped_memory);
 

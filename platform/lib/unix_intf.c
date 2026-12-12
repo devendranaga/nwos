@@ -41,10 +41,10 @@ err:
     return -1;
 }
 
-int netos_unix_intf_udp_send(int fd,
-                             const char *path,
-                             const uint8_t *msg,
-                             uint32_t msg_len)
+ssize_t netos_unix_intf_udp_send(int fd,
+                                 const char *path,
+                                 const uint8_t *msg,
+                                 uint32_t msg_len)
 {
     struct sockaddr_un sender_info;
 
@@ -60,16 +60,16 @@ int netos_unix_intf_udp_send(int fd,
                   (struct sockaddr *)&sender_info, sizeof(sender_info));
 }
 
-int netos_unix_intf_udp_recv(int fd,
-                             char *path,
-                             uint32_t path_len,
-                             uint8_t *msg,
-                             uint32_t msg_len)
+ssize_t netos_unix_intf_udp_recv(int fd,
+                                 char *path,
+                                 uint32_t path_len,
+                                 uint8_t *msg,
+                                 uint32_t msg_len)
 {
     struct sockaddr_un recv_info;
     socklen_t recv_info_len;
     size_t n = 0;
-    int ret;
+    ssize_t ret;
 
     if (!path || !msg || (path_len == 0) || (msg_len == 0)) {
         return -1;

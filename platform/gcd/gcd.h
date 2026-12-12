@@ -9,8 +9,8 @@ typedef void (*netos_socket_callback)(int fd, void *ctx);
 typedef void (*netos_signal_callback)(int sig, void *ctx);
 
 typedef struct netos_gcd_timer {
-    uint64_t                sec;
-    uint64_t                nsec;
+    long int                sec;
+    long int                nsec;
     void                    *timer_ctx;
     netos_timer_callback    timer_cb;
     int                     fd;
@@ -59,8 +59,8 @@ netos_status_t netos_gcd_socket_set_callback(netos_gcd_ctx_t *gcd_ctx,
                                              netos_socket_callback callback);
 
 netos_status_t netos_gcd_timer_set_callback(netos_gcd_ctx_t *gcd_ctx,
-                                            uint64_t sec,
-                                            uint64_t nsec,
+                                            long int sec,
+                                            long int nsec,
                                             void *timer_ctx,
                                             netos_timer_callback callback);
 

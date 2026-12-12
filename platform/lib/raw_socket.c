@@ -122,11 +122,11 @@ void netos_raw_socket_deinit(netos_raw_socket_ctx_t *raw)
     }
 }
 
-int netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len)
+ssize_t netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len)
 {
     struct sockaddr_ll lladdr;
     socklen_t len = sizeof(lladdr);
-    int ret;
+    ssize_t ret;
 
     ret = recvfrom(raw->fd, data, data_len, 0, (struct sockaddr *)&lladdr, &len);
     if (ret < 0) {
@@ -143,15 +143,15 @@ int netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t dat
     return ret;
 }
 
-int netos_raw_socket_rx_ethertype(netos_raw_socket_ctx_t *raw,
-                                  uint8_t *data,
-                                  uint32_t data_len,
-                                  uint16_t ethertype)
+ssize_t netos_raw_socket_rx_ethertype(netos_raw_socket_ctx_t *raw,
+                                      uint8_t *data,
+                                      uint32_t data_len,
+                                      uint16_t ethertype)
 {
     struct sockaddr_ll lladdr;
     const uint32_t ethertype_offset = 12;
     socklen_t len = sizeof(lladdr);
-    int ret;
+    ssize_t ret;
 
     ret = recvfrom(raw->fd,
                    data,
@@ -172,7 +172,7 @@ int netos_raw_socket_rx_ethertype(netos_raw_socket_ctx_t *raw,
     return 0;
 }
 
-int netos_raw_socket_tx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len)
+ssize_t netos_raw_socket_tx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len)
 {
     struct sockaddr_ll lladdr;
 

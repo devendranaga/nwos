@@ -237,7 +237,7 @@ static inline uint32_t netos_pcapng_get_len_pad(uint32_t len)
     uint32_t len_pad = 0;
 
     if (len % 4 != 0) {
-        len_pad = (len + 3) & ~3;
+        len_pad = (len + 3) & ~3U;
     } else {
         len_pad = len;
     }
@@ -334,7 +334,7 @@ static netos_status_t netos_pcapng_parse_shb(netos_pcapng_ctx_t *ctx,
 }
 
 static netos_status_t netos_pcapng_parse_idb(netos_pcapng_ctx_t *ctx,
-                                             uint16_t block_total_len)
+                                             uint32_t block_total_len)
 {
     uint32_t block_len;
 
@@ -428,7 +428,7 @@ static netos_status_t netos_pcapng_parse_idb(netos_pcapng_ctx_t *ctx,
 }
 
 static netos_status_t netos_pcapng_parse_epb(netos_pcapng_ctx_t *ctx,
-                                             uint16_t block_total_len,
+                                             uint32_t block_total_len,
                                              bool *no_options)
 {
     uint32_t block_len;
@@ -500,7 +500,7 @@ static netos_status_t netos_pcapng_parse_epb(netos_pcapng_ctx_t *ctx,
 }
 
 static netos_status_t netos_pcapng_parse_dsb(netos_pcapng_ctx_t *ctx,
-                                             uint16_t block_total_len,
+                                             uint32_t block_total_len,
                                              bool *no_options)
 {
     uint32_t block_len;
@@ -534,7 +534,7 @@ static void netos_pcapng_print_isb(netos_pcapng_ctx_t *ctx)
 #endif
 
 static netos_status_t netos_pcapng_parse_isb(netos_pcapng_ctx_t *ctx,
-                                             uint16_t block_total_len,
+                                             uint32_t block_total_len,
                                              bool *no_options)
 {
     uint32_t block_len;
@@ -615,7 +615,7 @@ static netos_status_t netos_pcapng_parse_isb(netos_pcapng_ctx_t *ctx,
 }
 
 static netos_status_t netos_pcapng_parse_nrb(netos_pcapng_ctx_t *ctx,
-                                             uint16_t block_total_len,
+                                             uint32_t block_total_len,
                                              bool *no_options)
 {
     uint32_t block_len;
@@ -806,7 +806,7 @@ netos_status_t netos_pcapng_ctx_parse(const char *filename,
         return NETOS_STATUS_MEMORY_ALLOC_FAILURE;
     }
 
-    ctx->file_size = st.st_size;
+    ctx->file_size = (uint32_t)st.st_size;
     ctx->fd = -1;
 
     ctx->parse_cb_data = parse_cb;
@@ -817,7 +817,7 @@ netos_status_t netos_pcapng_ctx_parse(const char *filename,
         goto err;
     }
 
-    ctx->mapped_memory = mmap(NULL, st.st_size,
+    ctx->mapped_memory = mmap(NULL, (size_t)st.st_size,
                               PROT_READ,
                               MAP_SHARED,
                               ctx->fd,
@@ -858,7 +858,7 @@ err:
             close(ctx->fd);
         }
         if (ctx->mapped_memory) {
-            munmap(ctx->mapped_memory, st.st_size);
+            munmap(ctx->mapped_memory, (size_t)st.st_size);
         }
         free(ctx);
     }

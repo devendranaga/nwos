@@ -9,9 +9,9 @@ uint32_t hash_val(void *key)
     char *a = key;
     uint32_t f = 0;
 
-    while (*a != 0) {
+    while (*a) {
         f += *a;
-        a++;
+        a ++;
     }
 
     return f;

@@ -24,10 +24,10 @@ endif()
 
 set(CMAKE_C_FLAGS "-Wall -Werror -Werror=format -Wextra -Wno-unused-parameter -Os")
 #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wconversion -Wsign-conversion") # implicit conversion
-#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wcast-qual") # casting qualifiers
-#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wstrict-prototypes -Wold-style-definition") # prototypes
-#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wshadow -Wundef -Wformat=2 -Wnull-dereference") # format checks
-#set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough") # missing break in switch
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wcast-qual") # casting qualifiers
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wstrict-prototypes -Wold-style-definition") # prototypes
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wshadow -Wundef -Wformat=2 -Wnull-dereference") # format checks
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wimplicit-fallthrough") # missing break in switch
 
 if(COMPILER_GCC)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wlogical-op -Wduplicated-cond -Wduplicated-branches") # missing break in switch

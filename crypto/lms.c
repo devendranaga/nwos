@@ -65,9 +65,9 @@ struct lms_context {
 
 static uint8_t lms_coef(const uint8_t *s, uint16_t i, uint8_t w)
 {
-    uint8_t shift = 8 - (w * (i % (8 / w)) + w);
-    uint8_t mask = (1 << w) - 1;
-    return (s[(i * w) / 8] >> shift) & mask;
+    uint8_t shift = 8U - (w * (i % (8U / w)) + w);
+    uint8_t mask = (1U << w) - 1U;
+    return (s[(i * w) / 8U] >> shift) & mask;
 }
 
 static uint16_t checksum(const uint8_t *Q, uint8_t w, uint8_t ls)

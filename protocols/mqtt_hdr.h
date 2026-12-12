@@ -33,7 +33,7 @@ typedef struct {
 
 typedef struct {
     netos_mqtt_topic_t              topic;
-    uint16_t                        msg_len;
+    uint32_t                        msg_len;
     uint8_t                         *msg;
 } netos_mqtt_publish_t;
 
@@ -73,13 +73,13 @@ typedef struct {
 } netos_mqtt_protocol_name_t;
 
 typedef struct __attribute__ ((__packed__)) {
-    uint8_t                         username        :1;
-    uint8_t                         password        :1;
-    uint8_t                         will_retain     :1;
-    uint8_t                         qos_level       :2;
-    uint8_t                         will_flag       :1;
-    uint8_t                         clean_session   :1;
-    uint8_t                         reserved        :1;
+    uint8_t                         username;
+    uint8_t                         password;
+    uint8_t                         will_retain;
+    uint8_t                         qos_level;
+    uint8_t                         will_flag;
+    uint8_t                         clean_session;
+    uint8_t                         reserved;
 } netos_mqtt_connect_flags_t;
 
 typedef struct {

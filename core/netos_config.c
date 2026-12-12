@@ -18,7 +18,7 @@ static netos_status_t netos_config_parse_interface_config(netos_config_t *config
 
     for (iter = node->children; iter; iter = iter->next) {
         if ((iter->type == XML_ELEMENT_NODE) &&
-            (strcmp((char *)iter->name, "interface") == 0)) {
+            (strcmp((const char *)iter->name, "interface") == 0)) {
             xmlChar *val = xmlNodeListGetString(doc, iter->children, 1);
             if (!val) {
                 return NETOS_STATUS_CONFIG_INVAL_XML;
@@ -869,7 +869,7 @@ netos_status_t netos_config_parse(netos_config_t *config, const char *config_pat
         goto end;
     }
 
-    if (strcmp((char *)root->name, "configuration") != 0) {
+    if (strcmp((const char *)root->name, "configuration") != 0) {
         goto end;
     }
 

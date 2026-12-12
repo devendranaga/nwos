@@ -29,7 +29,7 @@ netos_status_t netos_get_u16_hex_from_str(const char *hex_str, uint16_t *hex)
 {
     char *err_ptr = NULL;
 
-    *hex = strtoul(hex_str, &err_ptr, 16);
+    *hex = (uint16_t)strtoul(hex_str, &err_ptr, 16U);
     if (err_ptr && *err_ptr != '\0') {
         return NETOS_STATUS_COMMON_U16_STR_TO_U16_HEX_FAILED;
     }
@@ -41,7 +41,7 @@ netos_status_t netos_get_u16_from_str(const char *u16_str, uint16_t *u16)
 {
     char *err_ptr = NULL;
 
-    *u16 = strtoul(u16_str, &err_ptr, 10);
+    *u16 = (uint16_t)strtoul(u16_str, &err_ptr, 10U);
     if (err_ptr && *err_ptr != '\0') {
         return NETOS_STATUS_COMMON_U16_STR_TO_U16_FAILED;
     }
@@ -53,7 +53,7 @@ netos_status_t netos_get_u32_from_str(const char *u32_str, uint32_t *u32)
 {
     char *err_ptr = NULL;
 
-    *u32 = strtoul(u32_str, &err_ptr, 10);
+    *u32 = (uint32_t)strtoul(u32_str, &err_ptr, 10U);
     if (err_ptr && *err_ptr != '\0') {
         return NETOS_STATUS_COMMON_U32_STR_TO_U32_FAILED;
     }
@@ -65,7 +65,7 @@ netos_status_t netos_get_u64_from_str(const char *u64_str, uint64_t *u64)
 {
     char *err_ptr = NULL;
 
-    *u64 = strtoul(u64_str, &err_ptr, 10);
+    *u64 = strtoul(u64_str, &err_ptr, 10U);
     if (err_ptr && *err_ptr != '\0') {
         return NETOS_STATUS_COMMON_U64_STR_TO_U64_FAILED;
     }

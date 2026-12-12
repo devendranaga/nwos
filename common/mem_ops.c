@@ -14,8 +14,8 @@ uint32_t netos_memcmp_opt(volatile const uint8_t *src,
         return 0;
     }
 
-    uint64_t *src_64 = (uint64_t *)src;
-    uint64_t *dst_64 = (uint64_t *)dst;
+    volatile const uint64_t *src_64 = (volatile const uint64_t *)src;
+    volatile const uint64_t *dst_64 = (volatile const uint64_t *)dst;
 
     for (i = 0; i < count; i ++) {
         diff |= src_64[i] ^ dst_64[i];
@@ -42,7 +42,7 @@ uint32_t netos_memcpy_opt(uint8_t *dst, const uint8_t *src, uint32_t len)
         return 0;
     }
 
-    const uint64_t *src_64 = (uint64_t *)src;
+    const uint64_t *src_64 = (const uint64_t *)src;
     uint64_t *dst_64 = (uint64_t *)dst;
 
     for (i = 0; i < count; i ++) {

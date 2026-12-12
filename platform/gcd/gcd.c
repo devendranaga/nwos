@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <time.h>
 #include <signal.h>
+#include <sys/types.h>
 #include <sys/timerfd.h>
 #include <sys/epoll.h>
 #include <sys/signalfd.h>
@@ -124,8 +125,8 @@ netos_status_t netos_gcd_socket_set_callback(netos_gcd_ctx_t *gcd_ctx,
 }
 
 netos_status_t netos_gcd_timer_set_callback(netos_gcd_ctx_t *gcd_ctx,
-                                            uint64_t sec,
-                                            uint64_t nsec,
+                                            long int sec,
+                                            long int nsec,
                                             void *timer_ctx,
                                             netos_timer_callback callback)
 {
@@ -214,7 +215,7 @@ static netos_status_t netos_gcd_run_timers(netos_gcd_ctx_t *gcd_ctx, struct epol
         uint64_t counter;
 
         if (event->data.fd == timer->fd) {
-            int ret = read(timer->fd, &counter, sizeof(counter));
+            ssize_t ret = read(timer->fd, &counter, sizeof(counter));
             if (ret != sizeof(counter)) {
                 break;
             }
@@ -278,7 +279,7 @@ static netos_status_t netos_gcd_run_sockets(netos_gcd_ctx_t *gcd_ctx, struct epo
 static void netos_gcd_check_signal(netos_gcd_ctx_t *gcd_ctx, struct epoll_event *event)
 {
     netos_gcd_signal_ctx_t *signal_ctx = &gcd_ctx->signal_ctx;
-    int ret;
+    ssize_t ret;
 
     if (event->data.fd == signal_ctx->fd) {
         struct signalfd_siginfo siginfo;

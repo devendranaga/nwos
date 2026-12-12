@@ -147,7 +147,7 @@ netos_status_t netos_ioctl_get_mtu(int fd, const char *ifname, uint32_t *mtu)
         return NETOS_STATUS_IOCTL_GET_MTU_FAILED;
     }
 
-    *mtu = ifr.ifr_mtu;
+    *mtu = (uint32_t)ifr.ifr_mtu;
     return NETOS_STATUS_SUCCESS;
 }
 

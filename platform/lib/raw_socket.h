@@ -1,6 +1,8 @@
 #ifndef NETOS_RAW_SOCKET_H
 #define NETOS_RAW_SOCKET_H
 
+#include <stddef.h>
+#include <sys/types.h>
 #include "protocol_const.h"
 #include "virt_intf.h"
 #include "net_ioctl.h"
@@ -57,7 +59,7 @@ void netos_raw_socket_deinit(netos_raw_socket_ctx_t *raw);
  *
  * @return rx length on success <=0 on failure.
  */
-int netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len);
+ssize_t netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len);
 
 /**
  * @brief - transmit a packet from the data pointer.
@@ -68,7 +70,7 @@ int netos_raw_socket_rx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t dat
  *
  * @return tx length on success <=0 on failure.
  */
-int netos_raw_socket_tx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len);
+ssize_t netos_raw_socket_tx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t data_len);
 
 /**
  * @brief - Receive frame with specific ethertype.
@@ -80,9 +82,9 @@ int netos_raw_socket_tx(netos_raw_socket_ctx_t *raw, uint8_t *data, uint32_t dat
  *
  * @return rx length on success, 0 if no frame matched, -1 on error.
  */
-int netos_raw_socket_rx_ethertype(netos_raw_socket_ctx_t *raw,
-                                  uint8_t *data,
-                                  uint32_t data_len,
-                                  uint16_t ethertype);
+ssize_t netos_raw_socket_rx_ethertype(netos_raw_socket_ctx_t *raw,
+                                      uint8_t *data,
+                                      uint32_t data_len,
+                                      uint16_t ethertype);
 #endif
 
