@@ -40,7 +40,7 @@ bool test_hash_tbl_del_fn(void *key, void *val)
     return true;
 }
 
-int main()
+int main(int argc, char **argv)
 {
     const struct {
         char *key;

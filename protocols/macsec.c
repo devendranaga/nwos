@@ -192,7 +192,7 @@ netos_status_t netos_macsec_encode_frame(netos_macsec_secy_t *secy, pkt_buffer_t
     return NETOS_STATUS_SUCCESS;
 }
 
-void netos_macsec_deinit()
+void netos_macsec_deinit(void)
 {
     if (macsec_p.secy_table) {
         netos_hash_table_deinit(macsec_p.secy_table, netos_macsec_del);

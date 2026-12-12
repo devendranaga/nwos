@@ -80,7 +80,7 @@ void *netos_swt_atu_get_egress_if(uint8_t *mac, uint16_t vlan_id);
 /**
  * @brief - Deinitialize ATU.
  */
-void netos_swt_atu_deinit();
+void netos_swt_atu_deinit(void);
 
 #endif
 

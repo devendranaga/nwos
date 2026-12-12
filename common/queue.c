@@ -2,7 +2,7 @@
 
 #include "queue.h"
 
-netos_queue_impl_t *netos_queue_init()
+netos_queue_impl_t *netos_queue_init(void)
 {
     netos_queue_impl_t *impl;
 

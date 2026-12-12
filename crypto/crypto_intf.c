@@ -7,7 +7,7 @@
 #include "crypto_wolfssl_intf.h"
 #include "netos_log.h"
 
-netos_crypto_ctx_t *netos_crypto_ctx_initialize()
+netos_crypto_ctx_t *netos_crypto_ctx_initialize(void)
 {
     netos_crypto_ctx_t *crypto_ctx;
 

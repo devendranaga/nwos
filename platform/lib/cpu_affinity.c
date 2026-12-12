@@ -8,7 +8,7 @@
 #include "cpu_affinity.h"
 #include "netos_log.h"
 
-uint32_t netos_get_num_cpu()
+uint32_t netos_get_num_cpu(void)
 {
     cpu_set_t mask;
     int ret;

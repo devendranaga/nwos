@@ -11,7 +11,7 @@
 #include <wolfssl/wolfcrypt/error-crypt.h>
 #include "netos_log.h"
 
-static void *netos_wolfssl_init_gmac()
+static void *netos_wolfssl_init_gmac(void)
 {
     Aes *aes;
     int ret;
@@ -447,7 +447,7 @@ static const netos_crypto_intf_t wolfssl_crypto_intf = {
     .mka_derive_ick = netos_wolfssl_mka_derive_ick,
 };
 
-const netos_crypto_intf_t *netos_crypto_intf_get_instance()
+const netos_crypto_intf_t *netos_crypto_intf_get_instance(void)
 {
     return &wolfssl_crypto_intf;
 }

@@ -24,15 +24,15 @@ static struct pgen pgen;
 
 static void pgen_help(struct pgen_token *tokens, uint32_t n_tokens);
 
-static void pgen_eth_run();
-static void pgen_arp_run();
-static void pgen_ipv4_run();
-static void pgen_ipv6_run();
-static void pgen_icmp_run();
-static void pgen_macsec_run();
-static void pgen_udp_run();
-static void pgen_pcap_run();
-static void *pgen_arp_fill();
+static void pgen_eth_run(void);
+static void pgen_arp_run(void);
+static void pgen_ipv4_run(void);
+static void pgen_ipv6_run(void);
+static void pgen_icmp_run(void);
+static void pgen_macsec_run(void);
+static void pgen_udp_run(void);
+static void pgen_pcap_run(void);
+static void *pgen_arp_fill(void);
 static void pgen_arp_free(void *config);
 
 /**
@@ -44,8 +44,8 @@ static struct pgen_run_callback {
     const char  *str;
     const char  *desc;
     bool        enable;
-    void        (*callback)();
-    void        *(*fill_callback)();
+    void        (*callback)(void);
+    void        *(*fill_callback)(void);
     void        (*free_callback)(void *);
     void        (*listen_callback)(netos_raw_socket_ctx_t *raw, void *);
 } pgen_run_callback_list[] = {
@@ -126,7 +126,7 @@ static struct pgen_run_callback {
 /**
  * @brief - set defaults for the all the headers and protocols.
  */
-static netos_status_t pgen_set_defaults()
+static netos_status_t pgen_set_defaults(void)
 {
     const uint8_t dst[]         = {0x00, 0x01, 0x02, 0x03, 0x04, 0x01};
     const uint8_t src[]         = {0x00, 0x01, 0x02, 0x03, 0x04, 0x01};
@@ -242,7 +242,7 @@ static void set_pcap_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("pcap");
 }
 
-static inline void set_pcap_open_help()
+static inline void set_pcap_open_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("pcap.open <pcap file>\n"
@@ -279,7 +279,7 @@ static void set_macsec_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("macsec");
 }
 
-static void set_macsec_key_help()
+static void set_macsec_key_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.key <keyfile in binary>\n"
@@ -345,7 +345,7 @@ static void set_macsec_key(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_macsec_encrypt_help()
+static inline void set_macsec_encrypt_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.encrypt <on/off> "
@@ -375,7 +375,7 @@ static void set_macsec_encrypt(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_macsec_changed_help()
+static inline void set_macsec_changed_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.changed <on/off> "
@@ -401,7 +401,7 @@ static void set_macsec_changed(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_macsec_es_help()
+static inline void set_macsec_es_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.es <on/off> - turn MACsec ES on or off\n");
@@ -426,7 +426,7 @@ static void set_macsec_es(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_macsec_sc_help()
+static inline void set_macsec_sc_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.sc <on/off> - turn MACsec SCI on or off\n");
@@ -451,7 +451,7 @@ static void set_macsec_sc(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_macsec_pn_help()
+static inline void set_macsec_pn_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.pn <value> - Set MACsec PN value\n");
@@ -475,7 +475,7 @@ static void set_macsec_pn(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_macsec_version_help()
+static inline void set_macsec_version_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.version <value> - Set Version <1 bit value 0 or 1>\n");
@@ -508,7 +508,7 @@ static void set_macsec_version(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.macsec_hdr.tci_an.v = val;
 }
 
-static inline void set_macsec_sci_help()
+static inline void set_macsec_sci_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR(
@@ -548,7 +548,7 @@ static void set_macsec_sci(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.macsec_hdr.sci[7] = sci[7];
 }
 
-static void set_macsec_pn_mode_help()
+static void set_macsec_pn_mode_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.pn_mode <inc|fixed|dec|wrap> value\n");
@@ -581,7 +581,7 @@ static void set_macsec_pn_mode(struct pgen_token *tokens, uint32_t n_tokens)
     netos_get_u64_from_str(tokens[2].name, &pgen.pn_config_val);
 }
 
-static inline void set_macsec_an_help()
+static inline void set_macsec_an_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("macsec.an <0/1/2/3>\n");
@@ -620,7 +620,7 @@ static void set_icmp_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("icmp");
 }
 
-static inline void set_icmp_type_help()
+static inline void set_icmp_type_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("icmp.type <0-255>\n");
@@ -654,7 +654,7 @@ static void set_icmp_type(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.icmp_hdr.type = type;
 }
 
-static inline void set_icmp_code_help()
+static inline void set_icmp_code_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("icmp.code <0-255>\n");
@@ -688,7 +688,7 @@ static void set_icmp_code(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.icmp_hdr.code = code;
 }
 
-static void set_icmp_checksum_help()
+static void set_icmp_checksum_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\tHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("icmp.checksum <checksum in hex>.. "
@@ -970,7 +970,7 @@ static void set_arp_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("arp");
 }
 
-static inline void set_arp_sha_help()
+static inline void set_arp_sha_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR(
@@ -998,7 +998,7 @@ static void set_arp_sha(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_arp_spa_help()
+static inline void set_arp_spa_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR(
@@ -1028,7 +1028,7 @@ static void set_arp_spa(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.arp_hdr.sender_protocol_addr = ntohl(pgen.arp_hdr.sender_protocol_addr);
 }
 
-static void set_arp_tha_help()
+static void set_arp_tha_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR(
@@ -1056,7 +1056,7 @@ static void set_arp_tha(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static inline void set_arp_tpa_help()
+static inline void set_arp_tpa_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR(
@@ -1086,7 +1086,7 @@ static void set_arp_tpa(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.arp_hdr.target_protocol_addr = ntohl(pgen.arp_hdr.target_protocol_addr);
 }
 
-static inline void set_arp_op_help()
+static inline void set_arp_op_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("\nHelp:\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("arp.op <op-val> 1 - Request, 2 - Reply\n");
@@ -1118,7 +1118,7 @@ static void set_arp_op(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.arp_hdr.op = op;
 }
 
-static void set_eth_da_help()
+static void set_eth_da_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("eth.da\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("Help: sets up ethernet destination mac address\n");
@@ -1143,7 +1143,7 @@ static void set_eth_da(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void set_eth_sa_help()
+static void set_eth_sa_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("eth.sa\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("Help: sets up ethernet source mac address\n");
@@ -1168,7 +1168,7 @@ static void set_eth_sa(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void set_eth_ethertype_help()
+static void set_eth_ethertype_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("eth.ethertype\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("Help: sets up ethertype\n");
@@ -1193,7 +1193,7 @@ static void set_eth_ethertype(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void set_ipg_help()
+static void set_ipg_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipg <value in ns>\n");
 }
@@ -1217,7 +1217,7 @@ static void set_ipg(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void set_n_frames_help()
+static void set_n_frames_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("n_frames <number / unlimited>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("if unlimited is provided the test runs forever\n");
@@ -1265,7 +1265,7 @@ static void set_ifname(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ifname = strdup(tokens[1].name);
 }
 
-static void set_payload_from_file_help()
+static void set_payload_from_file_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("payload <payload_file.bin>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: payload f.bin");
@@ -1293,7 +1293,7 @@ static void set_payload_from_file(struct pgen_token *tokens, uint32_t n_tokens)
     fclose(fp);
 }
 
-static void pgen_eth_run()
+static void pgen_eth_run(void)
 {
     pkt_buffer_t pkt_buf;
     uint8_t *data_buf = pgen.data_bytes;
@@ -1312,7 +1312,7 @@ static void pgen_eth_run()
     netos_raw_socket_tx(pgen.raw, pkt_buf.buffer, pkt_buf.tx_len);
 }
 
-static void pgen_arp_run()
+static void pgen_arp_run(void)
 {
     uint8_t *data_buf = pgen.data_bytes;
     pkt_buffer_t pkt_buf;
@@ -1341,7 +1341,7 @@ static void pgen_arp_run()
     netos_raw_socket_tx(pgen.raw, pkt_buf.buffer, pkt_buf.tx_len);
 }
 
-static void pgen_ipv4_run()
+static void pgen_ipv4_run(void)
 {
     uint8_t *data_buf = pgen.data_bytes;
     pkt_buffer_t pkt_buf;
@@ -1366,7 +1366,7 @@ static void pgen_ipv4_run()
     netos_raw_socket_tx(pgen.raw, pkt_buf.buffer, pkt_buf.tx_len);
 }
 
-static void pgen_ipv6_run()
+static void pgen_ipv6_run(void)
 {
     uint8_t *data_buf = pgen.data_bytes;
     pkt_buffer_t pkt_buf;
@@ -1386,7 +1386,7 @@ static void pgen_ipv6_run()
     netos_raw_socket_tx(pgen.raw, pkt_buf.buffer, pkt_buf.tx_len);
 }
 
-static void pgen_icmp_run()
+static void pgen_icmp_run(void)
 {
     uint8_t *data_buf = pgen.data_bytes;
     pkt_buffer_t pkt_buf;
@@ -1432,7 +1432,7 @@ static void pgen_icmp_run()
     pgen.icmp_hdr.echo_req.seq_no ++;
 }
 
-static void pgen_macsec_run()
+static void pgen_macsec_run(void)
 {
     uint8_t *data_buf = pgen.data_bytes;
     pkt_buffer_t pkt_buf;
@@ -1523,7 +1523,7 @@ static void pgen_macsec_run()
     }
 }
 
-static void pgen_pcap_run()
+static void pgen_pcap_run(void)
 {
     pkt_buffer_t pkt_buf;
     netos_pcap_packet_header_t *pkt_hdr = NULL;
@@ -1578,7 +1578,7 @@ static void pgen_pcap_run()
     }
 }
 
-static void pgen_udp_run()
+static void pgen_udp_run(void)
 {
     uint8_t *data_buf = pgen.data_bytes;
     pkt_buffer_t pkt_buf;
@@ -1652,7 +1652,7 @@ static void pgen_run(struct pgen_token *tokens, uint32_t n_tokens)
 
     uint32_t i;
 
-    void (*callback_ptr)() = NULL;
+    void (*callback_ptr)(void) = NULL;
 
     for (i = 0; i < NETOS_SIZEOF_ARRAY(pgen_run_callback_list); i ++) {
         if (pgen_run_callback_list[i].enable) {
@@ -1711,7 +1711,7 @@ static void pgen_listen(struct pgen_token *tokens, uint32_t n_tokens)
     uint32_t i;
 
     void (*callback_ptr)(netos_raw_socket_ctx_t *, void *) = NULL;
-    void *(*fill_callback)() = NULL;
+    void *(*fill_callback)(void) = NULL;
     void (*free_callback)(void *) = NULL;
 
     for (i = 0; i < NETOS_SIZEOF_ARRAY(pgen_run_callback_list); i ++) {
@@ -1735,7 +1735,7 @@ static void pgen_listen(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void *pgen_arp_fill()
+static void *pgen_arp_fill(void)
 {
     netos_pgen_arp_config_t *arp_config;
 

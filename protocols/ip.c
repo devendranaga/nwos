@@ -145,7 +145,7 @@ netos_status_t netos_ipv6_rx_process(pkt_buffer_t *pkt_buf,
     return NETOS_STATUS_SUCCESS;
 }
 
-void netos_ip_deinitialize()
+void netos_ip_deinitialize(void)
 {
     uint32_t i;
 

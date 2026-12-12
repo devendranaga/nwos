@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include "queue.h"
 
-int main()
+int main(int argc, char **argv)
 {
     uint32_t items[] = {1, 2, 3, 4, 5, 6, 7};
     netos_queue_impl_t *q;

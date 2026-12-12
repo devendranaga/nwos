@@ -51,7 +51,7 @@ typedef struct {
  *
  * @return pointer to netos_gcd_ctx_t.
  */
-netos_gcd_ctx_t *netos_gcd_ctx_init();
+netos_gcd_ctx_t *netos_gcd_ctx_init(void);
 
 netos_status_t netos_gcd_socket_set_callback(netos_gcd_ctx_t *gcd_ctx,
                                              int fd,

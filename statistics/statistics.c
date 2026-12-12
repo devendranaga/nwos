@@ -10,7 +10,7 @@ static netos_statistics_context_t *stats_ctx;
 
 static netos_global_statistics_t glob_stats;
 
-netos_status_t netos_statistics_init()
+netos_status_t netos_statistics_init(void)
 {
     stats_ctx = calloc(1, sizeof(netos_statistics_context_t));
     if (!stats_ctx) {
@@ -20,7 +20,7 @@ netos_status_t netos_statistics_init()
     return NETOS_STATUS_SUCCESS;
 }
 
-void netos_statistics_deinit()
+void netos_statistics_deinit(void)
 {
     if (stats_ctx) {
         netos_statistics_t *stat;
@@ -209,22 +209,22 @@ void netos_statistics_inc_icmp_egress(void *stats_ptr)
     atomic_fetch_add_explicit(&stat->egress.n_icmp_tx, 1, memory_order_relaxed);
 }
 
-void netos_statistics_inc_arp_rx()
+void netos_statistics_inc_arp_rx(void)
 {
     atomic_fetch_add_explicit(&glob_stats.arp.n_arp_rx, 1, memory_order_relaxed);
 }
 
-void netos_statistics_inc_n_arp_fail()
+void netos_statistics_inc_n_arp_fail(void)
 {
     atomic_fetch_add_explicit(&glob_stats.arp.n_arp_fail, 1, memory_order_relaxed);
 }
 
-void netos_statistics_inc_n_icmp_tx()
+void netos_statistics_inc_n_icmp_tx(void)
 {
     atomic_fetch_add_explicit(&glob_stats.icmp.n_icmp_tx, 1, memory_order_relaxed);
 }
 
-void netos_statistics_inc_n_icmp_rx()
+void netos_statistics_inc_n_icmp_rx(void)
 {
     atomic_fetch_add_explicit(&glob_stats.icmp.n_icmp_rx, 1, memory_order_relaxed);
 }

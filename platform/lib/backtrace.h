@@ -4,7 +4,7 @@
 /**
  * @brief - Backtrace on a crash.
  */
-void netos_backtrace();
+void netos_backtrace(void);
 
 #endif
 

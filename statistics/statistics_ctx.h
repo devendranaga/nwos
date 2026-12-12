@@ -12,9 +12,9 @@ typedef struct {
     netos_statistics_t  *stat_head;
 } netos_statistics_context_t;
 
-netos_status_t netos_statistics_init();
+netos_status_t netos_statistics_init(void);
 
-void netos_statistics_deinit();
+void netos_statistics_deinit(void);
 
 void *netos_statistics_add(const char *ifname);
 
@@ -48,9 +48,9 @@ void netos_statistics_inc_arp_unmatched_mac(void *stat_ptr);
 
 void netos_statistics_inc_ipv6_ingress(void *stats_ptr);
 
-void netos_statistics_inc_arp_rx();
+void netos_statistics_inc_arp_rx(void);
 
-void netos_statistics_inc_n_arp_fail();
+void netos_statistics_inc_n_arp_fail(void);
 
 void netos_statistics_inc_icmp_ingress(void *stats_ptr);
 
@@ -66,9 +66,9 @@ void netos_statistics_inc_icmp6_ingress(void *stats_ptr);
 
 void netos_statistics_inc_icmp_egress(void *stats_ptr);
 
-void netos_statistics_inc_n_icmp_tx();
+void netos_statistics_inc_n_icmp_tx(void);
 
-void netos_statistics_inc_n_icmp_rx();
+void netos_statistics_inc_n_icmp_rx(void);
 
 uint32_t netos_statistics_get_ingress_stats(uint8_t *buf, uint32_t buf_len);
 

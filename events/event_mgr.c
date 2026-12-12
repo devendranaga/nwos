@@ -71,12 +71,14 @@ static netos_status_t netos_event_mgr_create_file(const char *filename)
 
 static void netos_event_mgr_write_event_log(netos_event_info_t *evt_info)
 {
-    netos_event_msg_t *evt_msg = (netos_event_msg_t *)(evt_mgr.evt_log_ptr->memory + evt_mgr.file_offset);
+    netos_event_msg_t *evt_msg;
     uint32_t cur_offset = 0;
     const uint32_t default_max_size = sizeof(netos_event_msg_t) +\
                                       sizeof(netos_event_ipv6_data_t) +\
                                       sizeof(netos_event_l4_tcp_udp_t);
     netos_status_t ret;
+
+    evt_msg = (netos_event_msg_t *)(evt_mgr.evt_log_ptr->memory + evt_mgr.file_offset);
 
     // close the file if its full. msync and munmap and write back the contents.
     //
@@ -199,7 +201,7 @@ netos_status_t netos_event_mgr_init(netos_gcd_ctx_t *gcd_ctx,
     return NETOS_STATUS_SUCCESS;
 }
 
-void netos_event_mgr_deinit()
+void netos_event_mgr_deinit(void)
 {
     if (evt_mgr.evt_buf) {
         netos_event_buffer_free(evt_mgr.evt_buf);
@@ -216,7 +218,7 @@ void netos_event_mgr_add_event(netos_event_info_t *evt_info)
     pthread_mutex_unlock(&evt_mgr.evt_lock);
 }
 
-netos_event_info_t *netos_event_mgr_get_evt_buf()
+netos_event_info_t *netos_event_mgr_get_evt_buf(void)
 {
     return netos_event_buffer_get(evt_mgr.evt_buf);
 }

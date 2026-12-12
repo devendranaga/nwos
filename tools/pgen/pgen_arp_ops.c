@@ -45,7 +45,7 @@ static bool __pgen_find_arp_entry(netos_arp_hdr_t *arp_hdr,
     return false;
 }
 
-static void __pgen_print_arp_entries()
+static void __pgen_print_arp_entries(void)
 {
     netos_arp_entry_t *entry;
 

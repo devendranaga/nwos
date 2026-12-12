@@ -3,7 +3,7 @@
 
 #include "list.h"
 
-netos_dll_impl_t *netos_dll_init()
+netos_dll_impl_t *netos_dll_init(void)
 {
     netos_dll_impl_t *impl = calloc(1, sizeof(netos_dll_impl_t));
 

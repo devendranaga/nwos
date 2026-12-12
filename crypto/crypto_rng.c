@@ -2,7 +2,7 @@
 #include "crypto_rng.h"
 #include "crypto_rng_linux.h"
 
-void *netos_crypto_rng_init()
+void *netos_crypto_rng_init(void)
 {
     return netos_crypto_rng_linux_init();
 }

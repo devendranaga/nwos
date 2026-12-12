@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-const netos_crypto_intf_t *netos_crypto_intf_get_instance();
+const netos_crypto_intf_t *netos_crypto_intf_get_instance(void);
 
 #if defined(__cplusplus)
 }

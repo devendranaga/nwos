@@ -148,7 +148,7 @@ static void netos_netctl_rx_show_egress_stats(netos_netctl_t *ctl, uint32_t comm
     }
 }
 
-static void netos_netctl_help_show()
+static void netos_netctl_help_show(void)
 {
     netos_log_info("\t ingress_stats\t shows ingress statistics on all interfaces\n");
     netos_log_info("\t egress_stats\t shows egress statistics on all interfaces\n");
@@ -159,7 +159,7 @@ static void netos_netctl_do_ping_req(netos_netctl_t *ctl, uint32_t command)
 
 }
 
-static void netos_netctl_help_exit()
+static void netos_netctl_help_exit(void)
 {
     netos_log_info("\t exit this shell\n");
 }
@@ -222,7 +222,7 @@ static struct {
     }
 };
 
-static void netos_netctl_help()
+static void netos_netctl_help(void)
 {
     uint32_t i;
 

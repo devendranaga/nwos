@@ -321,7 +321,7 @@ err:
     return ret;
 }
 
-void netos_arp_protocol_deinit()
+void netos_arp_protocol_deinit(void)
 {
     if (arp_protocol.arp_cache) {
         netos_hash_table_deinit(arp_protocol.arp_cache, arp_cache_entry_invalidate);

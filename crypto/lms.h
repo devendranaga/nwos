@@ -62,7 +62,7 @@ struct lms_signature {
  *
  * @return valid pointer on success and NULL on failure.
  */
-void *netos_lms_init_context();
+void *netos_lms_init_context(void);
 
 netos_status_t lms_set_priv_key(void *ptr,
                                 struct lms_priv_key *priv_key);

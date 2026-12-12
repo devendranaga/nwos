@@ -13,7 +13,7 @@ struct netos_crypto_linux {
     int fd;
 };
 
-void *netos_crypto_rng_linux_init()
+void *netos_crypto_rng_linux_init(void)
 {
     struct netos_crypto_linux *nc;
 

@@ -16,7 +16,7 @@
 
 #define NETOS_GCD_EPOLL_MAX_EVENTS 256
 
-netos_gcd_ctx_t *netos_gcd_ctx_init()
+netos_gcd_ctx_t *netos_gcd_ctx_init(void)
 {
     netos_gcd_ctx_t *gcd_ctx;
     sigset_t mask;

@@ -27,9 +27,9 @@ netos_status_t netos_event_mgr_init(netos_gcd_ctx_t *gcd_ctx,
 
 void netos_event_mgr_add_event(netos_event_info_t *evt_info);
 
-netos_event_info_t *netos_event_mgr_get_evt_buf();
+netos_event_info_t *netos_event_mgr_get_evt_buf(void);
 
-void netos_event_mgr_deinit();
+void netos_event_mgr_deinit(void);
 
 #endif
 

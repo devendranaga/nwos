@@ -7,7 +7,7 @@ void for_each_cb(void *item)
     printf("item %d\n", *(uint32_t *)item);
 }
 
-int main()
+int main(int argc, char **argv)
 {
     uint32_t items[] = {1, 2, 3, 4, 5, 6, 7};
     netos_dll_impl_t *impl;

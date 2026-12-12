@@ -5,7 +5,7 @@
 #include "backtrace.h"
 #include "netos_status.h"
 
-void netos_backtrace()
+void netos_backtrace(void)
 {
     void *buffers[100];
     int num_frames;

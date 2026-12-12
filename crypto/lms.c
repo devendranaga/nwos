@@ -109,7 +109,7 @@ static inline void netos_lms_put_u32(uint8_t *buf, uint32_t v)
     buf[3] = (v & 0x000000FF);\
 }
 
-void *netos_lms_init_context()
+void *netos_lms_init_context(void)
 {
     struct lms_context *ctx;
 

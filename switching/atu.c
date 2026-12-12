@@ -99,7 +99,7 @@ void *netos_swt_atu_get_egress_if(uint8_t *mac, uint16_t vlan_id)
     return entry;
 }
 
-void netos_swt_atu_deinit()
+void netos_swt_atu_deinit(void)
 {
     if (ctx) {
         netos_hash_table_deinit(ctx->atu_list, netos_swt_atu_del);

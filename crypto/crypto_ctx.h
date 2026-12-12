@@ -17,7 +17,7 @@ typedef struct {
  *
  * @return returns crypto context pointer.
  */
-netos_crypto_ctx_t *netos_crypto_ctx_initialize();
+netos_crypto_ctx_t *netos_crypto_ctx_initialize(void);
 
 /**
  * @brief - deinitialize the crypto context.
