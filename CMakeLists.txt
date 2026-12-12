@@ -264,7 +264,11 @@ add_custom_target(pktdump_rust ALL
 
 add_custom_target(linux_abs ALL
     COMMAND ${CARGO_EXECUTABLE} build --manifest-path ${CMAKE_SOURCE_DIR}/rust/linux_abs/Cargo.toml
-    COMMENT "Build rust Linux abstraction")
+    COMMENT "Build Rust Linux abstraction")
+
+add_custom_target(lms_rust ALL
+    COMMAND ${CARGO_EXECUTABLE} build --manifest-path ${CMAKE_SOURCE_DIR}/rust/lms/Cargo.toml
+    COMMENT "Build Rust based LMS tooling")
 
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
     ${CMAKE_SOURCE_DIR}/rust/pcapng/target
