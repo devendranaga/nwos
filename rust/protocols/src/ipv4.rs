@@ -31,7 +31,7 @@ pub fn to_ip_fmt(addr : u32) -> String {
     let a1 = (addr & 0xFF000000) >> 24;
     let a2 = (addr & 0x00FF0000) >> 16;
     let a3 = (addr & 0x0000FF00) >> 8;
-    let a4 = (addr & 0x000000FF);
+    let a4 = addr & 0x000000FF;
 
     write!(cursor, "{}.{}.{}.{}", a1, a2, a3, a4).unwrap();
     let written = cursor.position() as usize;
