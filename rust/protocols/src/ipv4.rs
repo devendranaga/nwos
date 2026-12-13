@@ -4,6 +4,8 @@ use std::fmt;
 
 use crate::pkt_buffer;
 
+use std::io::{Cursor, Write};
+
 pub struct ipv4_hdr {
     pub version         : u8, // 4 bits
     pub header_len      : u8, // 4 bits
@@ -20,6 +22,22 @@ pub struct ipv4_hdr {
     pub hdr_chksum      : u16,
     pub src_ipaddr      : u32,
     pub dst_ipaddr      : u32
+}
+
+/// format ip u32 to string
+pub fn to_ip_fmt(addr : u32) -> String {
+    let mut ip_s = [0u8; 64];
+    let mut cursor = Cursor::new(&mut ip_s[..]);
+    let a1 = (addr & 0xFF000000) >> 24;
+    let a2 = (addr & 0x00FF0000) >> 16;
+    let a3 = (addr & 0x0000FF00) >> 8;
+    let a4 = (addr & 0x000000FF);
+
+    write!(cursor, "{}.{}.{}.{}", a1, a2, a3, a4).unwrap();
+    let written = cursor.position() as usize;
+    let text = std::str::from_utf8(&ip_s[..written]).unwrap();
+
+    return String::from(text);
 }
 
 impl std::fmt::Display for ipv4_hdr {

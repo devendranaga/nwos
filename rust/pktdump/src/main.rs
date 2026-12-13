@@ -19,7 +19,7 @@ fn netos_pktdump_print_decoded_frame(pkt_s : &mut pkt_struct::packet) {
     let mut cursor = Cursor::new(&mut buf[..]);
 
     if pkt_s.valid.eth {
-        write!(cursor, "eth: da:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+        write!(cursor, "DA: {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
                         pkt_s.eth_hdr.dst[0],
                         pkt_s.eth_hdr.dst[1],
                         pkt_s.eth_hdr.dst[2],
@@ -27,7 +27,7 @@ fn netos_pktdump_print_decoded_frame(pkt_s : &mut pkt_struct::packet) {
                         pkt_s.eth_hdr.dst[4],
                         pkt_s.eth_hdr.dst[5]).unwrap();
 
-        write!(cursor, " sa: {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+        write!(cursor, " SA: {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
                         pkt_s.eth_hdr.src[0],
                         pkt_s.eth_hdr.src[1],
                         pkt_s.eth_hdr.src[2],
@@ -35,12 +35,14 @@ fn netos_pktdump_print_decoded_frame(pkt_s : &mut pkt_struct::packet) {
                         pkt_s.eth_hdr.src[4],
                         pkt_s.eth_hdr.src[5]).unwrap();
 
-        write!(cursor, " ethertype: 0x{:04x}", pkt_s.eth_hdr.ethertype).unwrap();
+        write!(cursor, " 0x{:04x}({})",
+                        pkt_s.eth_hdr.ethertype,
+                        eth::get_ethertype(pkt_s.eth_hdr.ethertype)).unwrap();
     }
     if pkt_s.valid.ipv4 {
-        write!(cursor, " src_ipaddr: {:08x} dst_ipaddr: {:08x}",
-                        pkt_s.ipv4_hdr.src_ipaddr,
-                        pkt_s.ipv4_hdr.dst_ipaddr).unwrap();
+        write!(cursor, " IP src : {} dst : {}",
+                        ipv4::to_ip_fmt(pkt_s.ipv4_hdr.src_ipaddr),
+                        ipv4::to_ip_fmt(pkt_s.ipv4_hdr.dst_ipaddr)).unwrap();
     }
 
     let written = cursor.position() as usize;

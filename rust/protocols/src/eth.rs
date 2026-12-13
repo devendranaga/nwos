@@ -7,6 +7,14 @@ use std::fmt;
 pub const NETOS_ETHERTYPE_IPV4  : u16 = 0x0800;
 pub const NETOS_ETHERTYPE_ARP   : u16 = 0x0806;
 
+pub fn get_ethertype(ethertype : u16) -> String {
+    match ethertype {
+        NETOS_ETHERTYPE_IPV4    => String::from("IPv4"),
+        NETOS_ETHERTYPE_ARP     => String::from("ARP"),
+        _                       => String::from("Unknown"),
+    }
+}
+
 ///
 /// Implements an ethernet header
 pub struct eth_hdr {
