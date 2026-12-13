@@ -88,7 +88,13 @@ static void netos_log_internal(const char *fmt, netos_log_level_t log_level, va_
                                      netos_log_level_str(log_level));
 
     if (ret > 0) {
-        ret += vsnprintf(msg + ret, sizeof(msg) - (unsigned int)ret, fmt, ap);
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+        ret += vsnprintf(msg + ret,
+                         sizeof(msg) - (unsigned int)ret,
+                         fmt,
+                         ap);
+#pragma clang diagnostic pop
         fprintf(stderr, "%s", msg);
     }
 
