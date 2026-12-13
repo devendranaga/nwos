@@ -1,0 +1,69 @@
+#![allow(non_camel_case_types)]
+
+use crate::pkt_buffer::netos_pkt_buffer;
+use crate::eth;
+use crate::arp;
+use crate::ipv4;
+
+pub struct valid_bits {
+    pub eth : bool,
+    pub arp : bool,
+    pub ipv4 : bool,
+}
+
+impl valid_bits {
+    pub fn new() -> valid_bits {
+        Self {
+            eth : false,
+            arp : false,
+            ipv4 : false,
+        }
+    }
+}
+
+pub struct packet {
+    pub eth_hdr : eth::eth_hdr,
+    pub arp_hdr : arp::arp_hdr,
+    pub ipv4_hdr : ipv4::ipv4_hdr,
+    pub valid   : valid_bits,
+}
+
+impl packet {
+    pub fn new() -> packet {
+        Self {
+            eth_hdr : eth::eth_hdr::new(),
+            arp_hdr : arp::arp_hdr::new(),
+            ipv4_hdr : ipv4::ipv4_hdr::new(),
+            valid   : valid_bits::new(),
+        }
+    }
+
+    pub fn parse(&mut self, pkt : &mut netos_pkt_buffer) -> i32 {
+        let mut ret = self.eth_hdr.decode(pkt);
+        if ret != 0 {
+            return ret;
+        }
+
+        self.valid.eth = true;
+
+        match self.eth_hdr.ethertype {
+            eth::NETOS_ETHERTYPE_IPV4 => {
+                ret = self.ipv4_hdr.decode(pkt);
+                if ret != 0 {
+                    return ret;
+                }
+                self.valid.ipv4 = true;
+            },
+            eth::NETOS_ETHERTYPE_ARP => {
+                ret = self.arp_hdr.decode(pkt);
+                if ret != 0 {
+                    return ret;
+                }
+                self.valid.arp = true;
+            },
+            _ => ()
+        }
+        0
+    }
+}
+

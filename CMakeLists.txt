@@ -268,13 +268,17 @@ add_custom_target(linux_abs ALL
 
 add_custom_target(lms_rust ALL
     COMMAND ${CARGO_EXECUTABLE} build --manifest-path ${CMAKE_SOURCE_DIR}/rust/lms/Cargo.toml
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${CMAKE_SOURCE_DIR}/rust/lms/target/debug/lms_rust
+    ${CMAKE_BINARY_DIR}/
     COMMENT "Build Rust based LMS tooling")
 
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
     ${CMAKE_SOURCE_DIR}/rust/pcapng/target
     ${CMAKE_SOURCE_DIR}/rust/protocols/target
     ${CMAKE_SOURCE_DIR}/rust/pktdump/target
-    ${CMAKE_SOURCE_DIR}/rust/linux_abs/target)
+    ${CMAKE_SOURCE_DIR}/rust/linux_abs/target
+    ${CMAKE_SOURCE_DIR}/rust/lms/target)
 
 #add_test(NAME dummy_iface_setup
 #    COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/gen_interfaces.py create dummy 1)

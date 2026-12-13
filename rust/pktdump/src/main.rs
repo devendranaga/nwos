@@ -10,6 +10,43 @@ use protocols::icmp;
 use protocols::udp;
 use protocols::tcp;
 use protocols::icmp6;
+use protocols::pkt_struct;
+
+use std::io::{Cursor, Write};
+
+fn netos_pktdump_print_decoded_frame(pkt_s : &mut pkt_struct::packet) {
+    let mut buf = [0u8; 2048];
+    let mut cursor = Cursor::new(&mut buf[..]);
+
+    if pkt_s.valid.eth {
+        write!(cursor, "eth: da:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+                        pkt_s.eth_hdr.dst[0],
+                        pkt_s.eth_hdr.dst[1],
+                        pkt_s.eth_hdr.dst[2],
+                        pkt_s.eth_hdr.dst[3],
+                        pkt_s.eth_hdr.dst[4],
+                        pkt_s.eth_hdr.dst[5]).unwrap();
+
+        write!(cursor, " sa: {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+                        pkt_s.eth_hdr.src[0],
+                        pkt_s.eth_hdr.src[1],
+                        pkt_s.eth_hdr.src[2],
+                        pkt_s.eth_hdr.src[3],
+                        pkt_s.eth_hdr.src[4],
+                        pkt_s.eth_hdr.src[5]).unwrap();
+
+        write!(cursor, " ethertype: 0x{:04x}", pkt_s.eth_hdr.ethertype).unwrap();
+    }
+    if pkt_s.valid.ipv4 {
+        write!(cursor, " src_ipaddr: {:08x} dst_ipaddr: {:08x}",
+                        pkt_s.ipv4_hdr.src_ipaddr,
+                        pkt_s.ipv4_hdr.dst_ipaddr).unwrap();
+    }
+
+    let written = cursor.position() as usize;
+    let text = std::str::from_utf8(&buf[..written]).unwrap();
+    println!("{}", text);
+}
 
 fn netos_pktdump_parse_frame(pkt : &mut pcap::netos_pcap_packet_header) {
     let mut pkt_buf = netos_pkt_buffer::new();
@@ -23,32 +60,12 @@ fn netos_pktdump_parse_frame(pkt : &mut pcap::netos_pcap_packet_header) {
     pkt_buf.offset = 0;
     pkt_buf.rx_len = pkt.incl_len as usize;
 
-    let mut eth_hdr = eth::eth_hdr::new();
-    let mut ret = eth_hdr.decode(&mut pkt_buf);
+    let mut pkt_s = pkt_struct::packet::new();
+    let ret = pkt_s.parse(&mut pkt_buf);
     if ret != 0 {
         return;
     }
-
-    // match ethertype
-    match eth_hdr.ethertype {
-        eth::NETOS_ETHERTYPE_IPV4 => {
-            let mut ipv4_hdr = ipv4::ipv4_hdr::new();
-
-            ret = ipv4_hdr.decode(&mut pkt_buf);
-            if ret != 0 {
-                return;
-            }
-        },
-        eth::NETOS_ETHERTYPE_ARP => {
-            let mut arp_hdr = arp::arp_hdr::new();
-
-            ret = arp_hdr.decode(&mut pkt_buf);
-            if ret != 0 {
-                return;
-            }
-        },
-        _ => ()
-    }
+    netos_pktdump_print_decoded_frame(&mut pkt_s);
 }
 
 fn netos_pktdump_read_callback(pkt : &mut pcap::netos_pcap_packet_header) {
