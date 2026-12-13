@@ -88,13 +88,17 @@ static void netos_log_internal(const char *fmt, netos_log_level_t log_level, va_
                                      netos_log_level_str(log_level));
 
     if (ret > 0) {
+#if !defined(__GNUC__) && defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wformat-nonliteral"
+#endif
         ret += vsnprintf(msg + ret,
                          sizeof(msg) - (unsigned int)ret,
                          fmt,
                          ap);
+#if !defined(__GNUC__) && defined(__clang__)
 #pragma clang diagnostic pop
+#endif
         fprintf(stderr, "%s", msg);
     }
 
