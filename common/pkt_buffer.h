@@ -133,6 +133,17 @@ static inline void pkt_buffer_set_tx_len_default(pkt_buffer_t *pkt_buf)
     pkt_buf->tx_len = pkt_buf->offset;
 }
 
+static inline int pkt_buffer_inc_rx_offset(pkt_buffer_t *pkt_buf, uint32_t len)
+{
+    if ((pkt_buf->offset > pkt_buf->rx_len) ||
+        (len > (pkt_buf->rx_len - pkt_buf->offset))) {
+        return -1;
+    }
+
+    pkt_buf->offset += len;
+    return 0;
+}
+
 void pkt_buffer_initialize(pkt_buffer_t *pkt_buf);
 
 void pkt_buffer_ref_count_up(pkt_buffer_t *pkt_buf);

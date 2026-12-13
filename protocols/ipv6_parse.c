@@ -69,6 +69,8 @@ netos_status_t netos_ipv6_decode(netos_ipv6_hdr_t *ipv6_hdr,
     pkt_buffer_decode_bytes(pkt_buf, ipv6_hdr->src_ipaddr, NETOS_IPV6_ADDR_LEN);
     pkt_buffer_decode_bytes(pkt_buf, ipv6_hdr->dst_ipaddr, NETOS_IPV6_ADDR_LEN);
 
+    ipv6_hdr->options.valid_options = 0;
+
     while (pkt_buffer_remaining_rx_len(pkt_buf) && (pkt_buf->offset >= 8U)) {
         uint32_t i;
 
@@ -88,20 +90,26 @@ netos_status_t netos_ipv6_decode(netos_ipv6_hdr_t *ipv6_hdr,
 
         switch (ipv6_hdr->nh) {
             case NETOS_IPV6_NH_HOP_BY_HOP:
+                if (pkt_buffer_inc_rx_offset(pkt_buf, ((opt_len + 1) * 8) - 2) != 0) {
+                    return NETOS_STATUS_IPV6_MALFORMED_PKT;
+                }
                 ipv6_hdr->options.valid_options |= NETOS_IPV6_OPT_HOP_BY_HOP_VALID;
-                pkt_buf->offset += ((opt_len + 1) * 8) - 2;
             break;
             case NETOS_IPV6_NH_FRAG_HDR:
+                if (pkt_buffer_inc_rx_offset(pkt_buf, (1 * 8) - 2) != 0) { // always 8 bytes
+                    return NETOS_STATUS_IPV6_MALFORMED_PKT;
+                }
                 ipv6_hdr->options.valid_options |= NETOS_IPV6_OPT_FRAG_HDR_VALID;
-                pkt_buf->offset += (1 * 8) - 2; // always 8 bytes
             break;
             case NETOS_IPV6_NH_ROUTING:
+                if (pkt_buffer_inc_rx_offset(pkt_buf, ((opt_len + 1) * 8) - 2) != 0) {
+                    return NETOS_STATUS_IPV6_MALFORMED_PKT;
+                }
                 ipv6_hdr->options.valid_options |= NETOS_IPV6_OPT_ROUTING_VALID;
-                pkt_buf->offset += ((opt_len + 1) * 8) - 2;
             break;
             default:
-                if (opt_len != 0) {
-                    pkt_buf->offset += (opt_len * 8) - 2;
+                if (pkt_buffer_inc_rx_offset(pkt_buf, ((opt_len + 1) * 8) - 2) != 0) {
+                    return NETOS_STATUS_IPV6_MALFORMED_PKT;
                 }
             break;
         }
