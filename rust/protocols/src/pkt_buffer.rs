@@ -32,6 +32,21 @@ impl netos_pkt_buffer {
         self.offset += 1;
     }
 
+    pub fn encode_bytes(&mut self, val : &[u8], len : usize) {
+        for i in 0..len {
+            self.buffer[i + self.offset] = val[i];
+        }
+        self.offset += len;
+    }
+
+    pub fn encode_set_bit(&mut self, pos : u8) {
+        self.buffer[self.offset] |= 1 << pos;
+    }
+
+    pub fn encode_set_bits(&mut self, val : u8, shift : u8) {
+        self.buffer[self.offset] |= val << shift;
+    }
+
     pub fn decode_byte(&mut self) -> u8 {
         let u8_val = self.buffer[self.offset];
         self.offset += 1;
