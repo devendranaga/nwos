@@ -54,6 +54,13 @@ netos_status_t netos_ipv4_decode(netos_ipv4_hdr_t *ipv4_hdr, pkt_buffer_t *pkt_b
         return NETOS_STATUS_IPV4_MALFORMED_PKT;
     }
 
+    if (ipv4_hdr->total_len > pkt_buf->rx_len) {
+        NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
+                                   NETOS_EVENT_TYPE_DENY,
+                                   NETOS_EVENT_DESC_IPV4_INVAL_HDR_LEN);
+        return NETOS_STATUS_IPV4_MALFORMED_PKT;
+    }
+
     pkt_buffer_decode_2_bytes(pkt_buf, &ipv4_hdr->identification);
 
     ipv4_hdr->flags.reserved = !!(pkt_buf->buffer[pkt_buf->offset] & 0x80);

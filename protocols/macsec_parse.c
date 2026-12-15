@@ -28,6 +28,14 @@ netos_status_t netos_macsec_decode(netos_macsec_hdr_t *macsec_hdr,
 
     pkt_buffer_decode_byte(pkt_buf, &macsec_hdr->sl);
 
+    // short length is over 48 bytes
+    if (macsec_hdr->sl > NETOS_MACSEC_SL_LEN) {
+        NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
+                                   NETOS_EVENT_TYPE_DENY,
+                                   NETOS_EVENT_DESC_MACSEC_INVAL_SL);
+        return NETOS_STATUS_MACSEC_MALFORMED_PKT;
+    }
+
     if ((macsec_hdr->tci_an.sc) &&
         (pkt_buffer_remaining_rx_len(pkt_buf) < NETOS_MACSEC_SCI_LEN)) {
         NETOS_PKT_BUFFER_SET_EVENT(pkt_buf,
@@ -84,7 +92,13 @@ netos_status_t netos_macsec_encode(netos_macsec_hdr_t *macsec_hdr, pkt_buffer_t 
 
     macsec_hdr->hdr_len = 0;
 
-    pkt_buffer_encode_byte(pkt_buf, macsec_hdr->sl);
+    uint8_t sl = macsec_hdr->sl;
+
+    if (macsec_hdr->sl > 48) {
+        sl = 0;
+    }
+
+    pkt_buffer_encode_byte(pkt_buf, sl);
     if (macsec_hdr->tci_an.sc) {
         pkt_buffer_encode_bytes(pkt_buf, macsec_hdr->sci, NETOS_MACSEC_SCI_LEN);
         macsec_hdr->hdr_len += NETOS_MACSEC_SCI_LEN;

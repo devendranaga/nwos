@@ -1,5 +1,6 @@
 pub mod eth;
 pub mod arp;
+pub mod macsec;
 pub mod mka;
 pub mod chksum;
 pub mod ipv4;

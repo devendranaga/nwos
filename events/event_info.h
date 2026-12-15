@@ -84,6 +84,7 @@ typedef enum {
     NETOS_EVENT_DESC_MACSEC_SHORT_SCI_LEN,
     NETOS_EVENT_DESC_MACSEC_INVAL_E_C_FLAGS,
     NETOS_EVENT_DESC_MACSEC_SHORT_ICV_LEN,
+    NETOS_EVENT_DESC_MACSEC_INVAL_SL,
 
     // invalid event description id
     NETOS_EVENT_DESC_INVAL                              = 0xFAFAFAFA,

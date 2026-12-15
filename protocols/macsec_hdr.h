@@ -12,6 +12,7 @@ extern "C" {
 #define NETOS_MACSEC_MIN_HDR_LEN    8
 #define NETOS_MACSEC_MAX_HDR_LEN    16
 #define NETOS_MACSEC_AN_LEN         4
+#define NETOS_MACSEC_SL_LEN         48
 
 typedef struct {
     uint8_t v;
