@@ -12,7 +12,7 @@ mod tests {
 
     #[test]
     fn test_promisc() {
-        let ifname = String::from("dummy0");
+        let ifname = String::from("wlp4s0");
         let mut raw = raw_socket::raw_socket::new();
 
         let ret = raw.create(&ifname);
@@ -47,6 +47,18 @@ mod tests {
             },
             _=> {
                 panic!("cannot get mac address on {}", ifname);
+            }
+        }
+
+        loop {
+            let mut buf : [u8; 4096] = [0; 4096];
+
+            match raw.recv(&mut buf) {
+                Ok(n) => {
+                    println!("recieved bytes {}", n);
+                    println!("ethertype 0x{:02x}{:02x}", buf[12], buf[13]);
+                },
+                Err(e) => { println!("failed to receive frame\n"); }
             }
         }
     }
