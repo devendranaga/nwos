@@ -54,6 +54,20 @@ impl netos_pkt_buffer {
         u8_val
     }
 
+    pub fn decode_bytes(&mut self, val : &mut [u8]) {
+        for i in 0..val.len() {
+            val[i] = self.buffer[i + self.offset];
+        }
+        self.offset += val.len();
+    }
+
+    pub fn decode_bytes_w_len(&mut self, val : &mut [u8], len : usize) {
+        for i in 0..len {
+            val[i] = self.buffer[i + self.offset];
+        }
+        self.offset += len;
+    }
+
     pub fn encode_2_bytes(&mut self, val : u16) {
         self.buffer[self.offset]        = ((val & 0xFF00) >> 8) as u8;
         self.buffer[self.offset + 1]    = (val & 0x00FF) as u8;

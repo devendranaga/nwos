@@ -93,8 +93,41 @@ impl mka_basic_params {
         pkt.encode_bytes(&self.ckn, self.ckn_len as usize);
     }
 
-    pub fn decode() -> i32 {
-        -1
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        self.version = pkt.decode_byte();
+        self.priority = pkt.decode_byte();
+
+        self.key_server = false;
+        if pkt.buffer[pkt.offset] & 0x80 == 0x80 {
+            self.key_server = true;
+        }
+
+        self.macsec_desired = false;
+        if pkt.buffer[pkt.offset] & 0x40 == 0x40 {
+            self.macsec_desired = true;
+        }
+
+        self.macsec_capability = (pkt.buffer[pkt.offset] & 0x30) >> 4;
+
+        let paramset_len = (((pkt.buffer[pkt.offset] & 0x0F) as usize) << 8) |
+                             pkt.buffer[pkt.offset + 1] as usize;
+
+        let paramset_len_expected : usize = self.sci.len() + self.mi.len() + 4 + self.alg_agility.len();
+
+        if (paramset_len <= paramset_len_expected) ||
+           (paramset_len > (paramset_len_expected + 16)) { // no ckn or ckn > 16
+            return -1;
+        }
+
+        pkt.offset += 2;
+
+        pkt.decode_bytes(&mut self.sci);
+        pkt.decode_bytes(&mut self.mi);
+        self.mn = pkt.decode_4_bytes();
+        pkt.decode_bytes(&mut self.alg_agility);
+        pkt.decode_bytes_w_len(&mut self.ckn, (paramset_len - paramset_len_expected) as usize);
+
+        0
     }
 }
 
@@ -117,8 +150,11 @@ impl mka_peer {
         pkt.encode_4_bytes(self.mn);
     }
 
-    pub fn decode() -> i32 {
-        -1
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        pkt.decode_bytes(&mut self.mi);
+        self.mn = pkt.decode_4_bytes();
+
+        0
     }
 }
 
@@ -145,6 +181,25 @@ impl mka_potential_params {
         for i in 0..self.n_peers {
             self.peers[i].encode(pkt);
         }
+    }
+
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        pkt.offset += 1;
+
+        let paramset_len = (((pkt.buffer[pkt.offset] & 0x0F) as usize) << 8) |
+                            (pkt.buffer[pkt.offset + 1]) as usize;
+        if paramset_len > (16 * 16) { // > 16 peers
+            return -1;
+        }
+
+        pkt.offset += 2;
+
+        self.n_peers = paramset_len / 16;
+        for i in 0..self.n_peers {
+            self.peers[i].decode(pkt);
+        }
+
+        0
     }
 }
 
@@ -173,6 +228,25 @@ impl mka_live_params {
         for i in 0..self.n_peers {
             self.peers[i].encode(pkt);
         }
+    }
+
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        self.ks_ssci = pkt.decode_byte();
+        pkt.offset += 1;
+
+        let paramset_len = (((pkt.buffer[pkt.offset] & 0x0F) as usize) << 8) |
+                            (pkt.buffer[pkt.offset + 1]) as usize;
+        if paramset_len > 16 * 16 {
+            return -1;
+        }
+        pkt.offset += 2;
+
+        self.n_peers = paramset_len / 16;
+        for i in 0..self.n_peers {
+            self.peers[i].decode(pkt);
+        }
+
+        0
     }
 }
 
@@ -227,6 +301,51 @@ impl mka_dist_params {
         }
 
         pkt.encode_bytes(&self.wrapped_key, self.wrapped_key_len as usize);
+    }
+
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        self.an = pkt.buffer[pkt.offset] >> 6;
+        self.conf_off = (pkt.buffer[pkt.offset] & 0x30) >> 4;
+
+        let paramset_len = (((pkt.buffer[pkt.offset] & 0x0F) as u16) << 8) |
+                            (pkt.buffer[pkt.offset + 1]) as u16;
+        let paramset_len_expected = 24; //GCM-AES-128 (24 bytes)
+        pkt.offset += 2;
+
+        self.kn = pkt.decode_4_bytes();
+
+        if paramset_len == paramset_len_expected {
+            self.wrapped_key_len = 24;
+            pkt.decode_bytes_w_len(&mut self.wrapped_key, self.wrapped_key_len as usize);
+        } else {
+            let mut cipher_suite : [u8; 8] = [0; 8];
+
+            pkt.decode_bytes(&mut cipher_suite);
+
+            match cipher_suite {
+                MKA_GCM_AES_256 => {
+                    self.wrapped_key_len = 40;
+                    self.cipher_suite = MKA_CIPHER_GCM_AES_256;
+                },
+                MKA_GCM_AES_XPN_128 => {
+                    self.wrapped_key_len = 24;
+                    self.cipher_suite = MKA_CIPHER_GCM_XPN_AES_128;
+                },
+                MKA_GCM_AES_XPN_256 => {
+                    self.wrapped_key_len = 40;
+                    self.cipher_suite = MKA_CIPHER_GCM_XPN_AES_256;
+                },
+                _ => { return -1 }
+            }
+
+            if (self.wrapped_key_len + 8 + 4) != paramset_len {
+                return -1;
+            }
+
+            pkt.decode_bytes_w_len(&mut self.wrapped_key, self.wrapped_key_len as usize);
+        }
+
+        0
     }
 }
 
@@ -310,6 +429,64 @@ impl mka_macsec_params {
         pkt.encode_4_bytes(self.okn);
         pkt.encode_4_bytes(self.opn);
     }
+
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        self.lan = (pkt.buffer[pkt.offset] & 0xC0) >> 6;
+        self.ltx = false;
+        if pkt.buffer[pkt.offset] & 0x20 == 0x20 {
+            self.ltx = true;
+        }
+
+        self.lrx = false;
+        if pkt.buffer[pkt.offset] & 0x10 == 0x10 {
+            self.lrx = true;
+        }
+
+        self.oan = (pkt.buffer[pkt.offset] & 0x0C) >> 2;
+        self.otx = false;
+        if pkt.buffer[pkt.offset] & 0x02 == 0x02 {
+            self.otx = true;
+        }
+
+        self.orx = false;
+        if pkt.buffer[pkt.offset] & 0x01 == 0x01 {
+            self.orx = true;
+        }
+        pkt.offset += 1;
+
+        self.ptx = false;
+        if pkt.buffer[pkt.offset] & 0x80 == 0x80 {
+            self.ptx = true;
+        }
+
+        self.prx = false;
+        if pkt.buffer[pkt.offset] & 0x40 == 0x40 {
+            self.prx = true;
+        }
+
+        self.dp = false;
+        if pkt.buffer[pkt.offset] & 0x10 == 0x10 {
+            self.dp = true;
+        }
+
+        let paramset_len = (((pkt.buffer[pkt.offset] & 0x0F) as usize) << 8) |
+                             (pkt.buffer[pkt.offset + 1] as usize);
+        pkt.offset += 2;
+
+        if paramset_len != 40 {
+            return -1;
+        }
+
+        pkt.decode_bytes(&mut self.lkmi);
+        self.lkn = pkt.decode_4_bytes();
+        self.lpn = pkt.decode_4_bytes();
+
+        pkt.decode_bytes(&mut self.okmi);
+        self.okn = pkt.decode_4_bytes();
+        self.opn = pkt.decode_4_bytes();
+
+        0
+    }
 }
 
 pub struct mka_icv {
@@ -330,22 +507,36 @@ impl mka_icv {
         set_paramset_len(pkt, 16);
         pkt.encode_bytes(&self.icv, 16);
     }
+
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        let paramset_len = (((pkt.buffer[pkt.offset] & 0x0F) as usize) << 8) |
+                             (pkt.buffer[pkt.offset + 1]) as usize;
+        if paramset_len != 16 {
+            return -1;
+        }
+
+        pkt.decode_bytes(&mut self.icv);
+
+        0
+    }
 }
 
 pub struct mka_valid_params {
-    pp : bool,
-    lp : bool,
-    dp : bool,
-    mp : bool,
+    pp  : bool,
+    lp  : bool,
+    dp  : bool,
+    mp  : bool,
+    icv : bool,
 }
 
 impl mka_valid_params {
     pub fn new() -> mka_valid_params {
         Self {
-            pp : false,
-            lp : false,
-            dp : false,
-            mp : false,
+            pp  : false,
+            lp  : false,
+            dp  : false,
+            mp  : false,
+            icv : false,
         }
     }
 }
@@ -388,6 +579,74 @@ impl mka_hdr {
         if self.valid.dp {
             self.dp.encode(pkt);
         }
+        if self.valid.icv {
+            self.icv.encode(pkt);
+        }
+    }
+
+    pub fn decode(&mut self, pkt : &mut pkt_buffer::netos_pkt_buffer) -> i32 {
+        self.bh.decode(pkt);
+
+        loop {
+            let mka_subtype = pkt.decode_byte();
+            let ret : i32;
+
+            match mka_subtype {
+                MKA_POTENTIAL_PEER_TYPE => {
+                    ret = self.pp.decode(pkt);
+                    if ret != 0 {
+                        return ret;
+                    }
+                    self.valid.pp = true;
+                },
+                MKA_LIVE_PEER_TYPE => {
+                    ret = self.lp.decode(pkt);
+                    if ret != 0 {
+                        return ret;
+                    }
+                    self.valid.lp = true;
+                },
+                MKA_MACSEC_PARAM_TYPE => {
+                    ret = self.mp.decode(pkt);
+                    if ret != 0 {
+                        return ret;
+                    }
+                    if (self.valid.lp == true) && (self.valid.dp == false) && (self.valid.icv == false) {
+                        self.valid.mp = true;
+                    } else {
+                        return -1;
+                    }
+                },
+                MKA_DIST_PARAM_TYPE => {
+                    ret = self.dp.decode(pkt);
+                    if ret != 0 {
+                        return ret;
+                    }
+                    if (self.valid.lp == true) && (self.valid.mp == true) && (self.valid.icv == false) {
+                        self.valid.dp = true;
+                    } else {
+                        return -1;
+                    }
+                },
+                MKA_ICV_TYPE => {
+                    ret = self.icv.decode(pkt);
+                    if ret != 0 {
+                        return ret;
+                    }
+                    self.valid.icv = true;
+                },
+                _ => { return -1; }
+            }
+            if pkt.has_short_len() {
+                break;
+            }
+        }
+
+        if !self.valid.icv {
+            return -1;
+        }
+
+        0
     }
 }
 
