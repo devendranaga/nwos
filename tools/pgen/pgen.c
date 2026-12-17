@@ -1316,7 +1316,9 @@ static void pgen_eth_run(void)
     if (pgen.vlan_enable) {
         netos_vlan_encode(&pgen.vlan_hdr, &pkt_buf);
     }
-    pgen.len = pgen.data_bytes_len;
+    if (pgen.len == 0) {
+        pgen.len = pgen.data_bytes_len;
+    }
 
     if ((pgen.len != 0) && (pgen.len < (sizeof(pgen.data_bytes) - 80))) {
         pkt_buffer_encode_bytes(&pkt_buf, data_buf, pgen.len);
