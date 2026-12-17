@@ -1,6 +1,7 @@
 #ifndef NETOS_PROTOCOL_MKA_HDR_H
 #define NETOS_PROTOCOL_MKA_HDR_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define NETOS_MKA_SCI_LEN           8
