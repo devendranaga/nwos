@@ -27,15 +27,13 @@
 - [ ] GRE: decode GRE protocol.
 - [ ] Tooling to display ARP cache.
 - [ ] Tooling to support adding the static ARP entries.
-- [ ] IPv6 frame options parsing
+- [ ] IPv6 parse fragmentation option
 - [ ] ICMP6 frame serialization
 - [ ] Tooling: ICMP6 frame generation
 - [ ] Tooling: more descriptive help for each command
 - [ ] Tooling: ICMP6 Neighbor solicitations and advertisements generation
 - [ ] LLDP frame generation
 - [ ] NDP implementation
-- [ ] MKA frame parsing
-- [ ] MKA frame generation
 - [ ] recvmsg using the scatter gather approach
 - [ ] recvfrom using the PACKET_MMAP with tpacketv3
 - [ ] 6in4 tunnel frame parsing
@@ -68,7 +66,6 @@
 - [ ] 8021br frame parsing
 - [ ] 8021br frame serialization
 - [ ] Mirror mode operation
-- [ ] Linux RNG interface to /dev/random
 - [ ] IP forwarding support using NAT / NAT64
 - [ ] IP fragmentation and reassembly support
 - [ ] TCP statemachine
@@ -81,7 +78,6 @@
 - [ ] Event manager to write logs to a network
 - [ ] Gtest support
 - [ ] Tooling: Multiple interface transmit on pgen
-- [ ] ATU implementation
 - [ ] ICMPv6: implement Multicast listener report v2 parsing
 - [ ] ICMPv6: implement Router solicitations and Router advertisements
 - [ ] TCP: Parse options
@@ -135,13 +131,14 @@
 - [ ] call `NETOS_PANIC` for all alloc failures
 - [ ] MQTT statemachine
 - [ ] MQTT connection management
-- [ ] print egress statistics on netctl
 - [ ] ability to multi thread the transmission of the frames to maximize the throughput
 - [ ] Tooling: burst mode transfer of frames. Example: 100 frames with few ns to sec gaps between the 100 frames
 - [ ] Tooling: Sending same frame across all interfaces
 - [ ] Tooling: Add scripts to run the tests automatically by parse and run the scripts
 - [ ] Dump the interface statistics upon stopping
-- [ ] support sending egress statistics over netctl
+- [ ] file mode support to automate pgen run
+- [ ] macsec.corrupt_icv flip bits in a sequence <macsec.corrupt_icv <fixed|random>>
+- [ ] macsec.corrupt_aad flip bits in a sequence <macsec.corrupt_aad <fixed|random>>
 
 ## Done
 
@@ -205,5 +202,11 @@
 - [x] Tooling: CLI tool for statistics
 - [x] Signal handling
 - [x] Backtrace support 
+- [x] IPv6 frame options parsing
+- [x] MKA frame parsing rust
+- [x] MKA frame generation rust
+- [x] Linux RNG interface to /dev/random
+- [x] ATU implementation
+- [x] support sending egress statistics over netctl
 
 
