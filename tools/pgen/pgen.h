@@ -44,6 +44,7 @@ struct pgen {
     bool                        macsec_enable;
     bool                        udp_enable;
     bool                        udp_randomize;
+    bool                        ttl_v4_rand;
     uint64_t                    ipg_ns;
     pgen_macsec_pn_mode_t       pn_config_mode;
     uint64_t                    pn_config_val;

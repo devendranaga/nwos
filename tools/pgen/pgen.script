@@ -1,0 +1,7 @@
+eth.enable
+eth.da 00:11:22:33:44:55
+eth.sa 00:01:02:22:33:44
+eth.ethertype 0x0800
+n_frames 10
+ifname dummy0
+len 100

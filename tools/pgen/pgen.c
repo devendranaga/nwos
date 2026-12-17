@@ -192,6 +192,7 @@ static netos_status_t pgen_set_defaults(void)
     pgen.ipv4_enable    = false;
     pgen.udp_enable     = false;
     pgen.udp_randomize  = false;
+    pgen.ttl_v4_rand    = false;
     pgen.pcap_ctx       = NULL;
     pgen.crypto_ctx     = netos_crypto_ctx_initialize();
     if (!pgen.crypto_ctx) {
@@ -721,9 +722,22 @@ static void set_icmp_checksum(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
+static void set_icmp_id_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("icmp.echo_req_id <hex-value>\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t ex: icmp.echo_req_id 0x0800 or 0x0102\n");
+}
+
 static void set_icmp_id(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_icmp_id_help();
+        return;
+    }
 
     ret = netos_get_u16_hex_from_str(tokens[1].name, &pgen.icmp_hdr.echo_req.identifier);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -732,9 +746,22 @@ static void set_icmp_id(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
+static void set_icmp_seq_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("icmp.echo_req_seq_no <16 bit value>\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t ex: icmp.echo_req_seq_no 1\n");
+}
+
 static void set_icmp_seq(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_icmp_seq_help();
+        return;
+    }
 
     ret = netos_get_u16_from_str(tokens[1].name, &pgen.icmp_hdr.echo_req.seq_no);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -749,10 +776,23 @@ static void set_ipv4_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("ipv4");
 }
 
+static void set_ipv4_version_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.version\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.version <4>\n");
+}
+
 static void set_ipv4_version(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
     uint32_t version;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_version_help();
+        return;
+    }
 
     ret = netos_get_u32_from_str(tokens[1].name, &version);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -768,9 +808,23 @@ static void set_ipv4_version(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.version = version;
 }
 
+static void set_ipv4_src_ip_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.src_ipaddr <a.b.c.d>\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.src_ipaddr 192.168.1.1\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.src_ipaddr 192.168.10.1\n");
+}
+
 static void set_ipv4_src_ip(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_src_ip_help();
+        return;
+    }
 
     ret = netos_get_ipv4addr_from_str(tokens[1].name, &pgen.ipv4_hdr.src_ipaddr);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -781,9 +835,23 @@ static void set_ipv4_src_ip(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.src_ipaddr = ntohl(pgen.ipv4_hdr.src_ipaddr);
 }
 
+static void set_ipv4_dst_ip_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.dst_ipaddr <a.b.c.d>\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.dst_ipaddr 192.168.1.1\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.dst_ipaddr 192.168.10.1\n");
+}
+
 static void set_ipv4_dst_ip(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_dst_ip_help();
+        return;
+    }
 
     ret = netos_get_ipv4addr_from_str(tokens[1].name, &pgen.ipv4_hdr.dst_ipaddr);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -794,10 +862,23 @@ static void set_ipv4_dst_ip(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.dst_ipaddr = ntohl(pgen.ipv4_hdr.dst_ipaddr);
 }
 
+static void set_ipv4_ttl_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.ttl <value>\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.ttl 64\n");
+}
+
 static void set_ipv4_ttl(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
     uint32_t ttl;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_ttl_help();
+        return;
+    }
 
     ret = netos_get_u32_from_str(tokens[1].name, &ttl);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -813,10 +894,28 @@ static void set_ipv4_ttl(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.ttl = ttl;
 }
 
+static void set_ipv4_ttl_rng(struct pgen_token *tokens, uint32_t n_tokens)
+{
+    pgen.ttl_v4_rand = true;
+}
+
+static void set_ipv4_protocol_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.protocol <value>\n");
+    NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.protocol 6\n");
+}
+
 static void set_ipv4_protocol(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
     uint32_t protocol;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_protocol_help();
+        return;
+    }
 
     ret = netos_get_u32_from_str(tokens[1].name, &protocol);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -832,10 +931,22 @@ static void set_ipv4_protocol(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.protocol = protocol;
 }
 
+static void set_ipv4_more_fragments_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.mf <true/false>\n");
+}
+
 static void set_ipv4_more_fragments(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
     bool val;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_more_fragments_help();
+        return;
+    }
 
     ret = netos_get_bool_from_str(tokens[1].name, &val);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -847,10 +958,22 @@ static void set_ipv4_more_fragments(struct pgen_token *tokens, uint32_t n_tokens
     pgen.ipv4_hdr.flags.more_fragment = val;
 }
 
+static void set_ipv4_dont_fragment_help()
+{
+    NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.df <true/false>\n");
+}
+
 static void set_ipv4_dont_fragment(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
     bool val;
+
+    if ((n_tokens == 1) ||
+        !strcmp(tokens[1].name, "help") ||
+        !strcmp(tokens[1].name, "?")) {
+        set_ipv4_dont_fragment_help();
+        return;
+    }
 
     ret = netos_get_bool_from_str(tokens[1].name, &val);
     if (ret != NETOS_STATUS_SUCCESS) {
@@ -1369,6 +1492,11 @@ static void pgen_ipv4_run(void)
     } else {
         pgen.ipv4_hdr.gen_checksum = false;
     }
+    if (pgen.ttl_v4_rand) {
+        netos_crypto_rng_read(pgen.rng_ctx,
+                              &pgen.ipv4_hdr.ttl,
+                              sizeof(pgen.ipv4_hdr.ttl));
+    }
     netos_ipv4_encode(&pgen.ipv4_hdr, &pkt_buf);
 
     pgen.len = pgen.data_bytes_len;
@@ -1423,6 +1551,11 @@ static void pgen_icmp_run(void)
                               NETOS_ICMP_HDR_LEN +
                               NETOS_ICMP_ECHO_REQ_LEN +
                               pgen.len;
+    if (pgen.ttl_v4_rand) {
+        netos_crypto_rng_read(pgen.rng_ctx,
+                              &pgen.ipv4_hdr.ttl,
+                              sizeof(pgen.ipv4_hdr.ttl));
+    }
     netos_ipv4_encode(&pgen.ipv4_hdr, &pkt_buf);
 
     if (pgen.len == 0) {
@@ -1614,6 +1747,11 @@ static void pgen_udp_run(void)
                               NETOS_UDP_HDR_LEN +
                               pgen.len;
     pgen.ipv4_hdr.protocol = NETOS_PROTOCOL_UDP;
+    if (pgen.ttl_v4_rand) {
+        netos_crypto_rng_read(pgen.rng_ctx,
+                              &pgen.ipv4_hdr.ttl,
+                              sizeof(pgen.ipv4_hdr.ttl));
+    }
     netos_ipv4_encode(&pgen.ipv4_hdr, &pkt_buf);
 
     start_off = pkt_buf.offset;
@@ -1842,6 +1980,7 @@ static const struct pgen_sub_command pgen_sub_command_ipv4[] = {
     { IPV4_SRC_IP_CMD,      IPV4_SRC_IP_STR,        set_ipv4_src_ip },
     { IPV4_DST_IP_CMD,      IPV4_DST_IP_STR,        set_ipv4_dst_ip },
     { IPV4_TTL_CMD,         IPV4_TTL_STR,           set_ipv4_ttl },
+    { IPV4_TTL_RNG_CMD,     IPV4_TTL_RNG_STR,       set_ipv4_ttl_rng },
     { IPV4_PROTOCOL_CMD,    IPV4_PROTOCOL_STR,      set_ipv4_protocol },
     { IPV4_MF_CMD,          IPV4_MF_STR,            set_ipv4_more_fragments },
     { IPV4_DF_CMD,          IPV4_DF_STR,            set_ipv4_dont_fragment },
