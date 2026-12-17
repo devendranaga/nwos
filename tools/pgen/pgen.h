@@ -43,6 +43,7 @@ struct pgen {
     bool                        icmp_enable;
     bool                        macsec_enable;
     bool                        udp_enable;
+    bool                        udp_randomize;
     uint64_t                    ipg_ns;
     pgen_macsec_pn_mode_t       pn_config_mode;
     uint64_t                    pn_config_val;
@@ -53,6 +54,7 @@ struct pgen {
     netos_raw_socket_ctx_t      *raw;
     netos_crypto_ctx_t          *crypto_ctx;
     void                        *gcm_ctx;
+    void                        *rng_ctx;
 };
 
 struct pgen_token {

@@ -13,6 +13,7 @@
 #include "pkt_buffer.h"
 #include "ethertypes.h"
 #include "protocols.h"
+#include "crypto_rng.h"
 #include "checksum.h"
 #include "netos_log.h"
 #include "pgen_arp_ops.h"
@@ -190,6 +191,7 @@ static netos_status_t pgen_set_defaults(void)
     pgen.arp_enable     = false;
     pgen.ipv4_enable    = false;
     pgen.udp_enable     = false;
+    pgen.udp_randomize  = false;
     pgen.pcap_ctx       = NULL;
     pgen.crypto_ctx     = netos_crypto_ctx_initialize();
     if (!pgen.crypto_ctx) {
@@ -198,6 +200,12 @@ static netos_status_t pgen_set_defaults(void)
 
     pgen.gcm_ctx        = netos_crypto_init_gmac(pgen.crypto_ctx);
     if (!pgen.gcm_ctx) {
+        ret = NETOS_STATUS_MEMORY_ALLOC_FAILURE;
+        goto err;
+    }
+
+    pgen.rng_ctx        = netos_crypto_rng_init();
+    if (!pgen.rng_ctx) {
         ret = NETOS_STATUS_MEMORY_ALLOC_FAILURE;
         goto err;
     }
@@ -904,6 +912,11 @@ static void set_udp_checksum(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
+static void set_udp_randomize(struct pgen_token *tokens, uint32_t n_tokens)
+{
+    pgen.udp_randomize = true;
+}
+
 static void set_vlan_id(struct pgen_token *tokens, uint32_t n_tokens)
 {
     netos_status_t ret;
@@ -1595,7 +1608,9 @@ static void pgen_udp_run(void)
     } else {
         pgen.ipv4_hdr.gen_checksum = false;
     }
-    pgen.ipv4_hdr.total_len = NETOS_IPV4_HDR_LEN_DEFAULT + NETOS_UDP_HDR_LEN + pgen.len;
+    pgen.ipv4_hdr.total_len = NETOS_IPV4_HDR_LEN_DEFAULT +
+                              NETOS_UDP_HDR_LEN +
+                              pgen.len;
     pgen.ipv4_hdr.protocol = NETOS_PROTOCOL_UDP;
     netos_ipv4_encode(&pgen.ipv4_hdr, &pkt_buf);
 
@@ -1606,6 +1621,18 @@ static void pgen_udp_run(void)
     uint32_t chksum_off = pkt_buf.offset + 6;
 
     pgen.udp_hdr.length     = pgen.len + NETOS_UDP_HDR_LEN;
+
+    if (pgen.udp_randomize) {
+        uint8_t rng_data[8];
+
+        netos_crypto_rng_read(pgen.rng_ctx, rng_data, sizeof(rng_data));
+        pgen.udp_hdr.src_port       = (rng_data[0] << 8) | rng_data[1];
+        pgen.udp_hdr.dst_port       = (rng_data[2] << 8) | rng_data[3];
+        pgen.udp_hdr.length         = (rng_data[4] << 8) | rng_data[5];
+        pgen.udp_hdr.checksum       = (rng_data[6] << 8) | rng_data[7];
+        pgen.udp_hdr.gen_checksum   = false;
+    }
+
     netos_udp_encode(&pgen.udp_hdr, &pkt_buf);
 
     if (pgen.len != 0) {
@@ -1824,6 +1851,7 @@ static const struct pgen_sub_command pgen_sub_command_udp[] = {
     { UDP_SRC_PORT_CMD,     UDP_SRC_PORT_STR,       set_udp_src_port },
     { UDP_DST_PORT_CMD,     UDP_DST_PORT_STR,       set_udp_dst_port },
     { UDP_CHECKSUM_CMD,     UDP_CHECKSUM_STR,       set_udp_checksum },
+    { UDP_RANDOMIZE_CMD,    UDP_RANDOMIZE_STR,      set_udp_randomize },
 };
 
 static const struct pgen_sub_command pgen_sub_command_icmp[] = {
