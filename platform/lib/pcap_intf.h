@@ -6,7 +6,9 @@ extern "C" {
 #endif
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h>
+#include <pthread.h>
 
 // PCAP Magic header
 #define NETOS_PCAP_MAGIC_NUMBER_BE_1 0xA1B2C3D4
@@ -52,6 +54,8 @@ typedef struct {
     // offset bytes
     uint32_t                    offset;
     netos_pcap_global_header_t  *glob_hdr;
+    bool                        is_write;
+    pthread_mutex_t             lock;
 } netos_pcap_context_t;
 
 netos_pcap_context_t *netos_pcap_open_file_to_read(const char *filename);

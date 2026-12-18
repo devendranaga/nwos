@@ -19,6 +19,9 @@ netos_pcap_context_t *netos_pcap_open_file_to_read(const char *filename)
     if (!ctx) {
         return NULL;
     }
+    ctx->fd = -1;
+    ctx->mapped_memory = MAP_FAILED;
+    pthread_mutex_init(&ctx->lock, NULL);
 
     ret = stat(filename, &st);
     if (ret != 0) {
@@ -54,6 +57,7 @@ netos_pcap_context_t *netos_pcap_open_file_to_read(const char *filename)
 
     // move to the start of the real packet bytes
     ctx->offset += sizeof(netos_pcap_global_header_t);
+    ctx->is_write = false;
 
     return ctx;
 
@@ -65,6 +69,7 @@ err:
         if (ctx->fd >= 0) {
             close(ctx->fd);
         }
+        pthread_mutex_destroy(&ctx->lock);
         free(ctx);
     }
 
@@ -75,13 +80,25 @@ netos_pcap_context_t *netos_pcap_open_file_to_write(const char *filename, uint32
 {
     netos_pcap_context_t *ctx;
 
+    if (file_size < sizeof(netos_pcap_global_header_t)) {
+        return NULL;
+    }
+
     ctx = calloc(1, sizeof(netos_pcap_context_t));
     if (!ctx) {
         return NULL;
     }
 
-    ctx->fd = open(filename, O_RDWR | O_CREAT, S_IRUSR | S_IWUSR);
+    ctx->fd = -1;
+    ctx->mapped_memory = MAP_FAILED;
+    pthread_mutex_init(&ctx->lock, NULL);
+
+    ctx->fd = open(filename, O_RDWR | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
     if (ctx->fd < 0) {
+        goto err;
+    }
+
+    if (posix_fallocate(ctx->fd, 0, file_size) != 0) {
         goto err;
     }
 
@@ -95,7 +112,12 @@ netos_pcap_context_t *netos_pcap_open_file_to_write(const char *filename, uint32
     }
 
     ctx->file_size  = file_size;
+    if (madvise(ctx->mapped_memory, file_size, MADV_SEQUENTIAL) != 0) {
+        goto err;
+    }
+
     ctx->offset     = 0;
+    ctx->is_write   = true;
     ctx->glob_hdr   = (netos_pcap_global_header_t *)ctx->mapped_memory;
 
     ctx->glob_hdr->magic            = 0xa1b2c3d4;
@@ -115,6 +137,10 @@ err:
         if (ctx->fd >= 0) {
             close(ctx->fd);
         }
+        if (ctx->mapped_memory != MAP_FAILED) {
+            munmap(ctx->mapped_memory, ctx->file_size);
+        }
+        pthread_mutex_destroy(&ctx->lock);
         free(ctx);
     }
 
@@ -125,9 +151,12 @@ netos_status_t netos_pcap_read_file_entry(netos_pcap_context_t *ctx,
                                           netos_pcap_packet_header_t **pkt_hdr,
                                           uint8_t **buf)
 {
+    pthread_mutex_lock(&ctx->lock);
+
     // current offset + the packet header is beyond the given file size.
     // i.e. EOF.
     if ((ctx->offset + sizeof(netos_pcap_packet_header_t)) >= ctx->file_size) {
+        pthread_mutex_unlock(&ctx->lock);
         return NETOS_STATUS_PCAP_EOF;
     }
 
@@ -138,6 +167,8 @@ netos_status_t netos_pcap_read_file_entry(netos_pcap_context_t *ctx,
     *buf = (uint8_t *)(ctx->mapped_memory + ctx->offset);
 
     ctx->offset += (*pkt_hdr)->incl_len;
+
+    pthread_mutex_unlock(&ctx->lock);
 
     return NETOS_STATUS_SUCCESS;
 }
@@ -150,7 +181,9 @@ netos_status_t netos_pcap_write_file_entry(netos_pcap_context_t *ctx,
 {
     netos_pcap_packet_header_t *pkt_hdr;
 
+    pthread_mutex_lock(&ctx->lock);
     if ((ctx->offset + buf_len) >= ctx->file_size) {
+        pthread_mutex_unlock(&ctx->lock);
         return NETOS_STATUS_PCAP_WRITE_BUFFER_FULL;
     }
 
@@ -166,23 +199,38 @@ netos_status_t netos_pcap_write_file_entry(netos_pcap_context_t *ctx,
     memcpy(ctx->mapped_memory + ctx->offset, buf, buf_len);
     ctx->offset += buf_len;
 
+    pthread_mutex_unlock(&ctx->lock);
+
     return NETOS_STATUS_SUCCESS;
 }
 
 void netos_pcap_sync_file(netos_pcap_context_t *ctx)
 {
-    msync(ctx->mapped_memory, ctx->offset, MS_SYNC);
+    pthread_mutex_lock(&ctx->lock);
+    if (ctx->mapped_memory) {
+        msync(ctx->mapped_memory, ctx->offset, MS_SYNC);
+    }
+    pthread_mutex_unlock(&ctx->lock);
 }
 
 void netos_pcap_close_file(netos_pcap_context_t *ctx)
 {
     if (ctx) {
         if (ctx->mapped_memory != MAP_FAILED) {
+            pthread_mutex_lock(&ctx->lock);
+            if (ctx->is_write) {
+                msync(ctx->mapped_memory, ctx->offset, MS_SYNC);
+            }
             munmap(ctx->mapped_memory, ctx->file_size);
+            if (ctx->is_write) {
+                ftruncate(ctx->fd, ctx->offset);
+            }
+            pthread_mutex_unlock(&ctx->lock);
         }
         if (ctx->fd >= 0) {
             close(ctx->fd);
         }
+        pthread_mutex_destroy(&ctx->lock);
         free(ctx);
     }
 }
