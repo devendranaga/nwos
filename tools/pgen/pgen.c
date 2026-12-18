@@ -35,6 +35,27 @@ static void pgen_udp_run(void);
 static void pgen_pcap_run(void);
 static void *pgen_arp_fill(void);
 static void pgen_arp_free(void *config);
+static inline void set_pcap_open_help(void);
+static void set_macsec_key_help(void);
+static inline void set_macsec_encrypt_help(void);
+static inline void set_macsec_changed_help(void);
+static inline void set_macsec_sc_help(void);
+static inline void set_macsec_pn_help(void);
+static inline void set_macsec_version_help(void);
+static inline void set_macsec_sci_help(void);
+static void set_macsec_pn_mode_help(void);
+static inline void set_macsec_an_help(void);
+static inline void set_icmp_type_help(void);
+static inline void set_icmp_code_help(void);
+static void set_icmp_checksum_help(void);
+static void set_icmp_id_help();
+static void set_ipv4_version_help();
+static void set_ipv4_src_ip_help();
+static void set_ipv4_dst_ip_help();
+static void set_ipv4_ttl_help();
+static void set_ipv4_protocol_help();
+static void set_ipv4_more_fragments_help();
+static void set_ipv4_dont_fragment_help();
 
 /**
  * @brief - Defines a set of registered run callbacks.

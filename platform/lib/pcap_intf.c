@@ -215,6 +215,8 @@ void netos_pcap_sync_file(netos_pcap_context_t *ctx)
 
 void netos_pcap_close_file(netos_pcap_context_t *ctx)
 {
+    int ret;
+
     if (ctx) {
         if (ctx->mapped_memory != MAP_FAILED) {
             pthread_mutex_lock(&ctx->lock);
@@ -223,7 +225,8 @@ void netos_pcap_close_file(netos_pcap_context_t *ctx)
             }
             munmap(ctx->mapped_memory, ctx->file_size);
             if (ctx->is_write) {
-                ftruncate(ctx->fd, ctx->offset);
+                ret = ftruncate(ctx->fd, ctx->offset);
+                (void)ret;
             }
             pthread_mutex_unlock(&ctx->lock);
         }
