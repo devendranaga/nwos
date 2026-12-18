@@ -48,14 +48,14 @@ static inline void set_macsec_an_help(void);
 static inline void set_icmp_type_help(void);
 static inline void set_icmp_code_help(void);
 static void set_icmp_checksum_help(void);
-static void set_icmp_id_help();
-static void set_ipv4_version_help();
-static void set_ipv4_src_ip_help();
-static void set_ipv4_dst_ip_help();
-static void set_ipv4_ttl_help();
-static void set_ipv4_protocol_help();
-static void set_ipv4_more_fragments_help();
-static void set_ipv4_dont_fragment_help();
+static void set_icmp_id_help(void);
+static void set_ipv4_version_help(void);
+static void set_ipv4_src_ip_help(void);
+static void set_ipv4_dst_ip_help(void);
+static void set_ipv4_ttl_help(void);
+static void set_ipv4_protocol_help(void);
+static void set_ipv4_more_fragments_help(void);
+static void set_ipv4_dont_fragment_help(void);
 
 /**
  * @brief - Defines a set of registered run callbacks.
@@ -743,7 +743,7 @@ static void set_icmp_checksum(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void set_icmp_id_help()
+static void set_icmp_id_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("icmp.echo_req_id <hex-value>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t ex: icmp.echo_req_id 0x0800 or 0x0102\n");
@@ -767,7 +767,7 @@ static void set_icmp_id(struct pgen_token *tokens, uint32_t n_tokens)
     }
 }
 
-static void set_icmp_seq_help()
+static void set_icmp_seq_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("icmp.echo_req_seq_no <16 bit value>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t ex: icmp.echo_req_seq_no 1\n");
@@ -797,7 +797,7 @@ static void set_ipv4_enable(struct pgen_token *tokens, uint32_t n_tokens)
     set_enable_run("ipv4");
 }
 
-static void set_ipv4_version_help()
+static void set_ipv4_version_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.version\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.version <4>\n");
@@ -829,7 +829,7 @@ static void set_ipv4_version(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.version = version;
 }
 
-static void set_ipv4_src_ip_help()
+static void set_ipv4_src_ip_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.src_ipaddr <a.b.c.d>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.src_ipaddr 192.168.1.1\n");
@@ -856,7 +856,7 @@ static void set_ipv4_src_ip(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.src_ipaddr = ntohl(pgen.ipv4_hdr.src_ipaddr);
 }
 
-static void set_ipv4_dst_ip_help()
+static void set_ipv4_dst_ip_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.dst_ipaddr <a.b.c.d>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.dst_ipaddr 192.168.1.1\n");
@@ -883,7 +883,7 @@ static void set_ipv4_dst_ip(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.dst_ipaddr = ntohl(pgen.ipv4_hdr.dst_ipaddr);
 }
 
-static void set_ipv4_ttl_help()
+static void set_ipv4_ttl_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.ttl <value>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.ttl 64\n");
@@ -920,7 +920,7 @@ static void set_ipv4_ttl_rng(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ttl_v4_rand = true;
 }
 
-static void set_ipv4_protocol_help()
+static void set_ipv4_protocol_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.protocol <value>\n");
     NETOS_PRINT_STD_MAGENTA_COLOR("\t Ex: ipv4.protocol 6\n");
@@ -952,7 +952,7 @@ static void set_ipv4_protocol(struct pgen_token *tokens, uint32_t n_tokens)
     pgen.ipv4_hdr.protocol = protocol;
 }
 
-static void set_ipv4_more_fragments_help()
+static void set_ipv4_more_fragments_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.mf <true/false>\n");
 }
@@ -979,7 +979,7 @@ static void set_ipv4_more_fragments(struct pgen_token *tokens, uint32_t n_tokens
     pgen.ipv4_hdr.flags.more_fragment = val;
 }
 
-static void set_ipv4_dont_fragment_help()
+static void set_ipv4_dont_fragment_help(void)
 {
     NETOS_PRINT_STD_MAGENTA_COLOR("ipv4.df <true/false>\n");
 }
