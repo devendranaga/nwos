@@ -188,6 +188,9 @@ set(TEST_HASH_TABLE_SRC
 set(TEST_LMS_SRC
     ./tests/test_lms.c)
 
+set(TEST_MKA_SRC
+    ./tests/test_mka.c)
+
 add_executable(netos_test_dll ${TEST_DLL_SRC})
 target_link_libraries(netos_test_dll PRIVATE netos)
 
@@ -206,6 +209,9 @@ target_link_libraries(netos_test_hash_table PRIVATE netos)
 add_executable(netos_test_lms ${TEST_LMS_SRC})
 target_link_libraries(netos_test_lms PRIVATE netos_crypto wolfssl m netos)
 
+add_executable(netos_test_mka ${TEST_MKA_SRC})
+target_link_libraries(netos_test_mka PRIVATE netos_crypto wolfssl m netos)
+
 add_test(NAME hash_table COMMAND netos_test_hash_table)
 set_tests_properties(hash_table PROPERTIES TIMEOUT 10)
 
@@ -214,6 +220,9 @@ set_tests_properties(pcapng PROPERTIES TIMEOUT 10)
 
 add_test(NAME lms_test_vectors COMMAND netos_test_lms -o 3 -t 7 -q 0)
 set_tests_properties(lms_test_vectors PROPERTIES TIMEOUT 30)
+
+add_test(NAME mka_test COMMAND netos_test_mka)
+set_tests_properties(mka_test PROPERTIES TIMEOUT 10)
 
 if(STATIC_BUILD)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")

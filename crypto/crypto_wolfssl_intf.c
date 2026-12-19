@@ -361,7 +361,7 @@ err:
 
 static netos_status_t netos_wolfssl_mka_kdf(netos_crypto_key_t *cak,
                                             const char *label,
-                                            uint8_t *ckn,
+                                            const uint8_t *ckn,
                                             uint32_t ckn_len,
                                             netos_crypto_key_t *key)
 {
@@ -369,7 +369,12 @@ static netos_status_t netos_wolfssl_mka_kdf(netos_crypto_key_t *cak,
     uint8_t block[AES_BLOCK_SIZE];
     word32 block_sz;
     int ret = 0;
+    netos_status_t res = NETOS_STATUS_CRYPTO_MKA_KDF_DERIVE_FAILURE;
 
+    if ((cak->key_len != key->key_len) ||
+        ((cak->key_len != 16) && (cak->key_len != 32))) {
+        return NETOS_STATUS_CRYPTO_MKA_INVAL_KEY_LEN;
+    }
     memset(kdf_in, 0, sizeof(kdf_in));
     memcpy(&kdf_in[1], label, CRYPTO_MKA_LABEL_LEN);
     kdf_in[13] = 0;
@@ -377,11 +382,12 @@ static netos_status_t netos_wolfssl_mka_kdf(netos_crypto_key_t *cak,
     uint32_t ctx_len = (ckn_len < CRYPTO_MKA_CTX_LEN) ? ckn_len : CRYPTO_MKA_CTX_LEN;
     memcpy(&kdf_in[14], ckn, ctx_len);
 
-    uint16_t out_bits = (uint16_t)key->key_len;
+    uint16_t out_bits = (uint16_t)(key->key_len * 8U);
     kdf_in[30] = (uint8_t)((out_bits >> 8) & 0xFF);
     kdf_in[31] = (uint8_t)(out_bits & 0xFF);
     uint8_t iterations = (uint8_t)(key->key_len / AES_BLOCK_SIZE);
-    for (uint8_t i = 0; i <= iterations; i ++) {
+
+    for (uint8_t i = 1; i <= iterations; i ++) {
         kdf_in[0] = i;
         block_sz = AES_BLOCK_SIZE;
 
@@ -395,16 +401,18 @@ static netos_status_t netos_wolfssl_mka_kdf(netos_crypto_key_t *cak,
         memcpy(key->key + ((i - 1) * AES_BLOCK_SIZE), block, AES_BLOCK_SIZE);
     }
 
+    res = NETOS_STATUS_SUCCESS;
+
 cleanup:
 
     memset(kdf_in, 0, CRYPTO_MKA_KDF_IN_LEN);
     memset(block, 0, AES_BLOCK_SIZE);
 
-    return ret;
+    return res;
 }
 
 static netos_status_t netos_wolfssl_mka_derive_kek(netos_crypto_key_t *cak,
-                                                   uint8_t *ckn,
+                                                   const uint8_t *ckn,
                                                    uint32_t ckn_len,
                                                    netos_crypto_key_t *kek)
 {
@@ -412,7 +420,7 @@ static netos_status_t netos_wolfssl_mka_derive_kek(netos_crypto_key_t *cak,
 }
 
 static netos_status_t netos_wolfssl_mka_derive_ick(netos_crypto_key_t *cak,
-                                                   uint8_t *ckn,
+                                                   const uint8_t *ckn,
                                                    uint32_t ckn_len,
                                                    netos_crypto_key_t *ick)
 {

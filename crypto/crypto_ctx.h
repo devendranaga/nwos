@@ -193,6 +193,18 @@ netos_status_t netos_crypto_sha256_sum(netos_crypto_ctx_t *ctx, uint8_t *msg, ui
  */
 netos_status_t netos_crypto_sha256_file(netos_crypto_ctx_t *ctx, const char *file, uint8_t *hash);
 
+netos_status_t netos_mka_derive_kek(netos_crypto_ctx_t *ctx,
+                                    netos_crypto_key_t *cak,
+                                    const uint8_t *ckn,
+                                    uint32_t ckn_len,
+                                    netos_crypto_key_t *kek);
+
+netos_status_t netos_mka_derive_ick(netos_crypto_ctx_t *ctx,
+                                    netos_crypto_key_t *cak,
+                                    const uint8_t *ckn,
+                                    uint32_t ckn_len,
+                                    netos_crypto_key_t *ick);
+
 #if defined(__cplusplus)
 }
 #endif

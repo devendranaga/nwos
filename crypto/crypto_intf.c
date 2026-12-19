@@ -203,3 +203,35 @@ netos_status_t netos_crypto_sha256_file(netos_crypto_ctx_t *ctx, const char *fil
     return crypto_intf->sha256_file(file, hash);
 }
 
+netos_status_t netos_mka_derive_kek(netos_crypto_ctx_t *ctx,
+                                    netos_crypto_key_t *cak,
+                                    const uint8_t *ckn,
+                                    uint32_t ckn_len,
+                                    netos_crypto_key_t *kek)
+{
+    NETOS_ASSERT(cak == NULL);
+    NETOS_ASSERT(ckn == NULL);
+    NETOS_ASSERT(ckn_len == 0);
+    NETOS_ASSERT(kek == NULL);
+
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    return crypto_intf->mka_derive_kek(cak, ckn, ckn_len, kek);
+}
+
+netos_status_t netos_mka_derive_ick(netos_crypto_ctx_t *ctx,
+                                    netos_crypto_key_t *cak,
+                                    const uint8_t *ckn,
+                                    uint32_t ckn_len,
+                                    netos_crypto_key_t *ick)
+{
+    NETOS_ASSERT(cak == NULL);
+    NETOS_ASSERT(ckn == NULL);
+    NETOS_ASSERT(ckn_len == 0);
+    NETOS_ASSERT(ick == NULL);
+
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    return crypto_intf->mka_derive_ick(cak, ckn, ckn_len, ick);
+}
+

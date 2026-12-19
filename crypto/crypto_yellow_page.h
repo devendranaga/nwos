@@ -33,10 +33,10 @@ typedef struct {
 
     // mka params
     netos_status_t  (*mka_derive_kek)(netos_crypto_key_t *cak,
-                                      uint8_t *ckn, uint32_t ckn_len,
+                                      const uint8_t *ckn, uint32_t ckn_len,
                                       netos_crypto_key_t *kek);
     netos_status_t  (*mka_derive_ick)(netos_crypto_key_t *cak,
-                                      uint8_t *ckn, uint32_t ckn_len,
+                                      const uint8_t *ckn, uint32_t ckn_len,
                                       netos_crypto_key_t *ick);
 } netos_crypto_intf_t;
 
