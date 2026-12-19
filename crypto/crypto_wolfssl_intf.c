@@ -427,6 +427,29 @@ static netos_status_t netos_wolfssl_mka_derive_ick(netos_crypto_key_t *cak,
     return netos_wolfssl_mka_kdf(cak, "IEEE8021 ICK", ckn, ckn_len, ick);
 }
 
+static netos_status_t netos_wolfssl_generate_cmac(netos_crypto_key_t *key,
+                                                  const uint8_t *data,
+                                                  uint32_t data_len,
+                                                  uint8_t *cmac)
+{
+    word32 out_size = 16;
+    int ret;
+
+    if ((key->key_len != 16) && (key->key_len != 32)) {
+        return NETOS_STATUS_CRYPTO_MKA_INVAL_KEY_LEN;
+    }
+
+    ret = wc_AesCmacGenerate(cmac, &out_size,
+                             data, data_len,
+                             key->key, key->key_len);
+    if (ret != 0) {
+        printf("error %d\n", ret);
+        return NETOS_STATUS_CRYPTO_CMAC_GEN_FAILURE;
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
 // crypto callbacks
 static const netos_crypto_intf_t wolfssl_crypto_intf = {
     // GMAC
@@ -453,6 +476,9 @@ static const netos_crypto_intf_t wolfssl_crypto_intf = {
     // MKA KDF
     .mka_derive_kek = netos_wolfssl_mka_derive_kek,
     .mka_derive_ick = netos_wolfssl_mka_derive_ick,
+
+    // CMAC
+    .generate_cmac  = netos_wolfssl_generate_cmac,
 };
 
 const netos_crypto_intf_t *netos_crypto_intf_get_instance(void)

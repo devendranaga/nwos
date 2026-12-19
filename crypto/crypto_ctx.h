@@ -205,6 +205,12 @@ netos_status_t netos_mka_derive_ick(netos_crypto_ctx_t *ctx,
                                     uint32_t ckn_len,
                                     netos_crypto_key_t *ick);
 
+netos_status_t netos_generate_cmac(netos_crypto_ctx_t *ctx,
+                                   netos_crypto_key_t *key,
+                                   const uint8_t *data,
+                                   uint32_t data_len,
+                                   uint8_t *cmac);
+
 #if defined(__cplusplus)
 }
 #endif

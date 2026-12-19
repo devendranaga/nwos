@@ -235,3 +235,19 @@ netos_status_t netos_mka_derive_ick(netos_crypto_ctx_t *ctx,
     return crypto_intf->mka_derive_ick(cak, ckn, ckn_len, ick);
 }
 
+netos_status_t netos_generate_cmac(netos_crypto_ctx_t *ctx,
+                                   netos_crypto_key_t *key,
+                                   const uint8_t *data,
+                                   uint32_t data_len,
+                                   uint8_t *cmac)
+{
+    NETOS_ASSERT(key == NULL);
+    NETOS_ASSERT(data == NULL);
+    NETOS_ASSERT(data_len == 0);
+    NETOS_ASSERT(cmac == NULL);
+
+    const netos_crypto_intf_t *crypto_intf = ctx->crypto_intf;
+
+    return crypto_intf->generate_cmac(key, data, data_len, cmac);
+}
+

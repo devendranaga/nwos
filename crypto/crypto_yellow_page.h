@@ -38,6 +38,11 @@ typedef struct {
     netos_status_t  (*mka_derive_ick)(netos_crypto_key_t *cak,
                                       const uint8_t *ckn, uint32_t ckn_len,
                                       netos_crypto_key_t *ick);
+
+    // cmac params
+    netos_status_t  (*generate_cmac)(netos_crypto_key_t *key,
+                                     const uint8_t *data, uint32_t data_len,
+                                     uint8_t *cmac);
 } netos_crypto_intf_t;
 
 #endif
