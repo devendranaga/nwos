@@ -5,7 +5,7 @@
 #include "crypto_ctx.h"
 #include "netos_status.h"
 
-const static struct {
+static const struct {
     const uint8_t   cak[32];
     const uint8_t   ckn[32];
     const uint8_t   kek[32];
