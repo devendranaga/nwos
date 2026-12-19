@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <getopt.h>
 #include <string.h>
 #include <arpa/inet.h>
 #include <time.h>
@@ -2155,9 +2156,39 @@ static bool pgen_process_sub_commands(uint32_t cmd_idx, struct pgen_token *token
     return false;
 }
 
+static void pgen_usage(const char *progname)
+{
+    fprintf(stderr, "%s -f <script>\n", progname);
+}
+
+static int pgen_parse_cmdargs(int argc, char **argv)
+{
+    int ret;
+
+    pgen.script = NULL;
+
+    while ((ret = getopt(argc, argv, "f:")) != -1) {
+        switch (ret) {
+            case 'f':
+                if (pgen.script) { free(pgen.script); }
+                pgen.script = strdup(optarg);
+            break;
+            default:
+                pgen_usage(argv[0]);
+                return -1;
+        }
+    }
+
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     netos_status_t ret;
+
+    if (pgen_parse_cmdargs(argc, argv) != 0) {
+        return -1;
+    }
 
     ret = pgen_set_defaults();
     if (ret != NETOS_STATUS_SUCCESS) {

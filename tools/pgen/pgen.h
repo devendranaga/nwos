@@ -56,6 +56,7 @@ struct pgen {
     netos_crypto_ctx_t          *crypto_ctx;
     void                        *gcm_ctx;
     void                        *rng_ctx;
+    char                        *script;
 };
 
 struct pgen_token {
