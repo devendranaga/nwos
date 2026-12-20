@@ -371,10 +371,17 @@ static netos_status_t netos_wolfssl_mka_kdf(netos_crypto_key_t *cak,
     int ret = 0;
     netos_status_t res = NETOS_STATUS_CRYPTO_MKA_KDF_DERIVE_FAILURE;
 
+    // invalidate key lengths
     if ((cak->key_len != key->key_len) ||
         ((cak->key_len != 16) && (cak->key_len != 32))) {
         return NETOS_STATUS_CRYPTO_MKA_INVAL_KEY_LEN;
     }
+
+    // drop if ckn_len is 0
+    if (ckn_len == 0) {
+        return NETOS_STATUS_CRYPTO_MKA_INVAL_CKN_LEN;
+    }
+
     memset(kdf_in, 0, sizeof(kdf_in));
     memcpy(&kdf_in[1], label, CRYPTO_MKA_LABEL_LEN);
     kdf_in[13] = 0;

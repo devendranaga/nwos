@@ -5,3 +5,4 @@ eth.ethertype 0x0800
 n_frames 10
 ifname dummy0
 len 100
+run

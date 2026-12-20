@@ -2182,6 +2182,99 @@ static int pgen_parse_cmdargs(int argc, char **argv)
     return 0;
 }
 
+struct pgen_script_info {
+    char        *command;
+    uint32_t    command_len;
+    struct pgen_script_info *next;
+};
+
+static struct pgen_script_info *script_data;
+static struct pgen_script_info *script_last;
+
+static int pgen_parse_script(void)
+{
+    FILE *fp;
+
+    fp = fopen(pgen.script, "r");
+    if (!fp) {
+        return -1;
+    }
+
+    char line[2048];
+    while (fgets(line, sizeof(line), fp)) {
+        struct pgen_script_info *info;
+
+        info = calloc(1, sizeof(struct pgen_script_info));
+        if (!info) {
+            goto end;
+        }
+
+        info->command_len = strlen(line) - 1;
+        line[info->command_len] = '\0';
+        info->command = strdup(line);
+        if (!script_data) {
+            script_data = info;
+            script_last = info;
+        } else {
+            script_last->next = info;
+            script_last = info;
+        }
+    }
+
+    fclose(fp);
+    return 0;
+
+end:
+    if (fp) {
+        fclose(fp);
+    }
+
+    return -1;
+}
+
+static void pgen_run_commands(char *buf, uint32_t len)
+{
+    struct pgen_token tokens[10];
+    uint32_t n_tokens;
+
+    memset(tokens, 0, sizeof(tokens));
+    n_tokens = pgen_tokenize(buf, len, tokens, NETOS_SIZEOF_ARRAY(tokens));
+    if (n_tokens != 0) {
+        uint32_t i;
+        bool valid_cmd = false;
+        bool display_help = false;
+
+        // user has pressed help
+        if (!strcmp(tokens[0].name, "help")) {
+            pgen_help(tokens, n_tokens);
+            return;
+        }
+
+        // if any commands are matching just the name then display this
+        for (i = 0; i < NETOS_SIZEOF_ARRAY(pgen_command_list); i ++) {
+            if (!strcmp(pgen_command_list[i].name, tokens[0].name)) {
+                pgen_sub_command_help(i);
+                display_help = true;
+                break;
+            }
+        }
+
+        // scan for possible commands and run the setter / run callback
+        for (i = 0; (i < NETOS_SIZEOF_ARRAY(pgen_command_list) && !display_help); i ++) {
+            valid_cmd = pgen_process_sub_commands(i, tokens, n_tokens);
+            if (valid_cmd) {
+                break;
+            }
+        }
+
+        if (!valid_cmd && !display_help) {
+            NETOS_PRINT_STD_ERROR_COLOR("Invalid command <%s>\n", buf);
+        }
+    } else {
+        NETOS_PRINT_STD_ERROR_COLOR("Incorrect token sequence\n");
+    }
+}
+
 int main(int argc, char **argv)
 {
     netos_status_t ret;
@@ -2196,63 +2289,37 @@ int main(int argc, char **argv)
     }
 
     while (1) {
-        char *buf = readline("pgen> ");
+        if (pgen.script) {
+            if (pgen_parse_script()) {
+                return -1;
+            } else {
+                struct pgen_script_info *info = script_data;
+                while (info) {
+                    pgen_run_commands(info->command, strlen(info->command));
+                    info = info->next;
+                }
+                return 0;
+            }
+        } else {
+            char *buf = readline("pgen> ");
 
-        if (!buf) {
-            break;
-        }
+            if (!buf) {
+                break;
+            }
 
-        uint32_t len = strlen(buf);
-        buf[len] = '\0';
+            uint32_t len = strlen(buf);
+            buf[len] = '\0';
 
-        if (len < 1) {
-            free(buf);
-            continue;
-        }
-
-        add_history(buf);
-
-        struct pgen_token tokens[10];
-        uint32_t n_tokens;
-
-        memset(tokens, 0, sizeof(tokens));
-        n_tokens = pgen_tokenize(buf, len, tokens, NETOS_SIZEOF_ARRAY(tokens));
-        if (n_tokens != 0) {
-            uint32_t i;
-            bool valid_cmd = false;
-            bool display_help = false;
-
-            // user has pressed help
-            if (!strcmp(tokens[0].name, "help")) {
-                pgen_help(tokens, n_tokens);
+            if (len < 1) {
                 free(buf);
                 continue;
             }
 
-            // if any commands are matching just the name then display this
-            for (i = 0; i < NETOS_SIZEOF_ARRAY(pgen_command_list); i ++) {
-                if (!strcmp(pgen_command_list[i].name, tokens[0].name)) {
-                    pgen_sub_command_help(i);
-                    display_help = true;
-                    break;
-                }
-            }
+            add_history(buf);
 
-            // scan for possible commands and run the setter / run callback
-            for (i = 0; (i < NETOS_SIZEOF_ARRAY(pgen_command_list) && !display_help); i ++) {
-                valid_cmd = pgen_process_sub_commands(i, tokens, n_tokens);
-                if (valid_cmd) {
-                    break;
-                }
-            }
-
-            if (!valid_cmd && !display_help) {
-                NETOS_PRINT_STD_ERROR_COLOR("Invalid command <%s>\n", buf);
-            }
-        } else {
-            NETOS_PRINT_STD_ERROR_COLOR("Incorrect token sequence\n");
+            pgen_run_commands(buf, len);
+            free(buf);
         }
-        free(buf);
     }
     return 0;
 }
