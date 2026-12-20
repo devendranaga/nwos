@@ -12,6 +12,7 @@ pub mod icmp6;
 pub mod pkt_buffer;
 pub mod pkt_struct;
 pub mod netos_status;
+pub mod dot1x_mka;
 
 #[cfg(test)]
 mod tests {

@@ -12,9 +12,11 @@
 #define NETOS_NDP_CACHE_MAX_LEN 64
 
 typedef struct netos_ndp_ip6addr {
-    uint8_t                     ip6addr[NETOS_IPV6_ADDR_LEN];
+    uint8_t             ip6addr[NETOS_IPV6_ADDR_LEN];
+    // when was this entry updated (NA updates this)
+    struct timespec     last_updated;
 
-    struct netos_ndp_ip6addr    *next;
+    struct netos_ndp_ip6addr *next;
 } netos_ndp_ip6addr_t;
 
 typedef struct netos_ndp_entry {
@@ -23,9 +25,6 @@ typedef struct netos_ndp_entry {
     // so a hash function based on mac could give multiple addresses.
     uint8_t             mac[NETOS_MACADDR_LEN];
     netos_ndp_ip6addr_t *ip6addr_list;
-
-    // when was this entry updated (NA updates this)
-    struct timeval      last_updated;
 } netos_ndp_entry_t;
 
 typedef struct {
