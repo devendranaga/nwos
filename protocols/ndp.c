@@ -135,8 +135,8 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
         netos_hash_item_add(ndp_ctx->ndp_cache, key_, entry);
     } else {
         netos_ndp_ip6addr_t *ip6addr = entry->ip6addr_list;
-        netos_ndp_ip6addr_t *last;
-        netos_ndp_ip6addr_t *item;
+        netos_ndp_ip6addr_t *last = NULL;
+        netos_ndp_ip6addr_t *item = NULL;
 
         // on a match, update the ipv6addr timestamp
         while (ip6addr) {
@@ -162,7 +162,9 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
         // update the new ip address and the timestamp
         memcpy(item->ip6addr, src_ip6addr, NETOS_IPV6_ADDR_LEN);
         clock_gettime(CLOCK_REALTIME, &item->last_updated);
-        last->next = item;
+        if (last) {
+            last->next = item;
+        }
     }
 }
 
