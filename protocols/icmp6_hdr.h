@@ -56,7 +56,6 @@ typedef struct {
 } netos_icmp6_ns_opt_sll_addr_t;
 
 typedef struct {
-    uint32_t    : 32;
     uint8_t     target_addr[NETOS_IPV6_ADDR_LEN];
     union {
         netos_icmp6_ns_opt_sll_addr_t sll_addr;

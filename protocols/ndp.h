@@ -1,6 +1,8 @@
 #ifndef NETOS_NDP_H
 #define NETOS_NDP_H
 
+#include <stdint.h>
+#include <string.h>
 #include <time.h>
 #include <sys/time.h>
 
@@ -11,13 +13,27 @@
 
 #define NETOS_NDP_CACHE_MAX_LEN 64
 
+typedef enum {
+    NETOS_NDP_STATE_INIT = 1,
+    NETOS_NDP_STATE_NS_SENT,
+    NETOS_NDP_STATE_RESOLVED,
+} netos_ndp_state_t;
+
 typedef struct netos_ndp_ip6addr {
+    netos_ndp_state_t   state;
     uint8_t             ip6addr[NETOS_IPV6_ADDR_LEN];
     // when was this entry updated (NA updates this)
     struct timespec     last_updated;
 
     struct netos_ndp_ip6addr *next;
 } netos_ndp_ip6addr_t;
+
+// initialize the ip6addr structure and set the state
+#define NETOS_NDP_IP6ADDR_INIT(__ip6addr) do {\
+    (__ip6addr)->state = NETOS_NDP_STATE_INIT;\
+    memset((__ip6addr)->ip6addr, 0, NETOS_IPV6_ADDR_LEN);\
+    memset(&(__ip6addr)->last_updated, 0, sizeof((__ip6addr)->last_updated));\
+} while (0);
 
 typedef struct netos_ndp_entry {
     // each mac address could have multiple ipv6 addresses.

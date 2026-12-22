@@ -33,3 +33,21 @@ netos_status_t netos_do_checksum_l4(uint16_t start_off,
     return NETOS_STATUS_L4_CHECKSUM_FAILED;
 }
 
+uint16_t netos_generate_checksum_l4_icmp6(uint16_t start_off,
+                                          uint16_t remaining_len,
+                                          pkt_buffer_t *pkt_buf,
+                                          uint8_t *src_ipaddr,
+                                          uint8_t *dst_ipaddr)
+{
+    netos_checksum_t chksum = {
+        .is_v4 = false,
+        .u.v6.src_ip = src_ipaddr,
+        .u.v6.dst_ip = dst_ipaddr,
+        .len = remaining_len,
+        .protocol = NETOS_PROTOCOL_ICMP6,
+    };
+
+    uint16_t checksum = netos_l4_checksum(&chksum);
+    return checksum;
+}
+
