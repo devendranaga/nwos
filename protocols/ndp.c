@@ -13,11 +13,8 @@ struct netos_ndp_key {
 static uint32_t netos_ndp_hash_fn(void *key)
 {
     struct netos_ndp_key *key_ = key;
-    uint8_t buf[NETOS_IPV6_ADDR_LEN];
 
-    memcpy(buf, key_->mac, NETOS_MACADDR_LEN);
-
-    return netos_hash_fnv1a(buf, NETOS_MACADDR_LEN);
+    return netos_hash_fnv1a(key_->mac, NETOS_MACADDR_LEN);
 }
 
 static bool netos_ndp_cmp_fn(void *key1, void *key2)
@@ -116,12 +113,14 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
         // if no item is present, add it
         entry = calloc(1, sizeof(netos_ndp_entry_t));
         if (!entry) {
+            free(key_);
             return;
         }
 
         memcpy(entry->mac, key.mac, NETOS_MACADDR_LEN);
         entry->ip6addr_list = calloc(1, sizeof(netos_ndp_ip6addr_t));
         if (!entry->ip6addr_list) {
+            free(key_);
             free(entry);
             return;
         }

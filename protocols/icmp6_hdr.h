@@ -21,6 +21,9 @@ extern "C" {
 #define NETOS_ICMP6_NS_OPT_SLL                  1
 #define NETOS_ICMP6_NS_OPT_SLL_LEN              8
 
+#define NETOS_ICMP6_NA_OPT_TLL                  2
+#define NETOS_ICMP6_NA_OPT_TLL_LEN              8
+
 #define NETOS_ICMP6_ECHO_LEN                    4  // no data pointer
 #define NETOS_ICMP6_NS_LEN                      20 // no options
 #define NETOS_ICMP6_NA_LEN                      20 // no options
@@ -56,6 +59,10 @@ typedef struct {
 } netos_icmp6_ns_opt_sll_addr_t;
 
 typedef struct {
+    uint8_t tll_addr[NETOS_MACADDR_LEN];
+} netos_icmp6_na_opt_tll_addr_t;
+
+typedef struct {
     uint8_t     target_addr[NETOS_IPV6_ADDR_LEN];
     union {
         netos_icmp6_ns_opt_sll_addr_t sll_addr;
@@ -65,7 +72,22 @@ typedef struct {
 typedef struct {
     uint32_t    flags;
     uint8_t     target_addr[NETOS_IPV6_ADDR_LEN];
+    union {
+        netos_icmp6_na_opt_tll_addr_t tll_addr;
+    } u;
 } netos_icmp6_na_t;
+
+#define NETOS_ICMP6_NA_FLAGS_ROUTER(__icmp6_hdr) do {\
+    (__icmp6_hdr)->na.flags |= (1 << 31);\
+} while (0);
+
+#define NETOS_ICMP6_NA_FLAGS_SOLICITED(__icmp6_hdr) do {\
+    (__icmp6_hdr)->na.flags |= (1 << 30);\
+} while (0);
+
+#define NETOS_ICMP6_NA_FLAGS_OVERRIDE(__icmp6_hdr) do {\
+    (__icmp6_hdr)->na.flags |= (1 << 29);\
+} while (0);
 
 #define NETOS_ICMP6_ECHO_REPLY_DEFAULTS(__icmp6_hdr, __id, __seq_no) do {\
     (__icmp6_hdr).type                      = NETOS_ICMP6_TYPE_ECHO_REPLY;\

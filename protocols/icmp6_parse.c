@@ -96,6 +96,9 @@ static netos_status_t netos_icmp6_decode_ns(netos_icmp6_hdr_t *icmp6_hdr,
 static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
                                             pkt_buffer_t *pkt_buf)
 {
+    uint8_t type;
+    uint8_t len;
+
     if (pkt_buffer_has_short_rx_len(pkt_buf, NETOS_ICMP6_NA_LEN)) {
         return NETOS_STATUS_ICMP6_MALFORMED_PKT;
     }
@@ -104,6 +107,87 @@ static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
     pkt_buffer_decode_bytes(pkt_buf,
                             icmp6_hdr->na.target_addr,
                             NETOS_IPV6_ADDR_LEN);
+    while (pkt_buf->offset < pkt_buf->rx_len) {
+        pkt_buffer_decode_byte(pkt_buf, &type);
+        pkt_buffer_decode_byte(pkt_buf, &len);
+
+        switch (type) {
+            case NETOS_ICMP6_NA_OPT_TLL: {
+                if (len != (NETOS_ICMP6_NA_OPT_TLL_LEN / 8)) {
+                    return NETOS_STATUS_ICMP6_MALFORMED_PKT;
+                }
+
+                pkt_buffer_decode_bytes(pkt_buf,
+                                        icmp6_hdr->na.u.tll_addr.tll_addr,
+                                        NETOS_MACADDR_LEN);
+            } break;
+            default:
+                return NETOS_STATUS_ICMP6_MALFORMED_PKT;
+        }
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t netos_icmp6_encode_echo_req(netos_icmp6_hdr_t *icmp6_hdr,
+                                                  pkt_buffer_t *pkt_buf)
+{
+    pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_req.identifier);
+    pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_req.seq_no);
+
+    if (icmp6_hdr->echo_req.data || (icmp6_hdr->echo_req.data_len != 0)) {
+        pkt_buffer_encode_bytes(pkt_buf,
+                                icmp6_hdr->echo_req.data,
+                                icmp6_hdr->echo_req.data_len);
+    }
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t netos_icmp6_encode_echo_reply(netos_icmp6_hdr_t *icmp6_hdr,
+                                                    pkt_buffer_t *pkt_buf)
+{
+    pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_reply.identifier);
+    pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_reply.seq_no);
+
+    if (icmp6_hdr->echo_reply.data || (icmp6_hdr->echo_reply.data_len != 0)) {
+        pkt_buffer_encode_bytes(pkt_buf,
+                                icmp6_hdr->echo_reply.data,
+                                icmp6_hdr->echo_reply.data_len);
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t netos_icmp6_encode_na(netos_icmp6_hdr_t *icmp6_hdr,
+                                            pkt_buffer_t *pkt_buf)
+{
+    pkt_buffer_encode_4_bytes(pkt_buf, icmp6_hdr->na.flags);
+    pkt_buffer_encode_bytes(pkt_buf,
+                            icmp6_hdr->na.target_addr,
+                            NETOS_IPV6_ADDR_LEN);
+    pkt_buffer_encode_byte(pkt_buf, NETOS_ICMP6_NA_OPT_TLL);
+    pkt_buffer_encode_byte(pkt_buf, NETOS_ICMP6_NA_OPT_TLL_LEN);
+    pkt_buffer_encode_bytes(pkt_buf,
+                            icmp6_hdr->na.u.tll_addr.tll_addr,
+                            NETOS_MACADDR_LEN);
+
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t netos_icmp6_encode_ns(netos_icmp6_hdr_t *icmp6_hdr,
+                                            pkt_buffer_t *pkt_buf)
+{
+    uint32_t reserved = 0;
+
+    pkt_buffer_encode_4_bytes(pkt_buf, reserved);
+    pkt_buffer_encode_bytes(pkt_buf,
+                            icmp6_hdr->ns.target_addr,
+                            NETOS_IPV6_ADDR_LEN);
+    pkt_buffer_encode_byte(pkt_buf, NETOS_ICMP6_NS_OPT_SLL);
+    pkt_buffer_encode_byte(pkt_buf, NETOS_ICMP6_NS_OPT_SLL_LEN);
+    pkt_buffer_encode_bytes(pkt_buf,
+                            icmp6_hdr->ns.u.sll_addr.sll_addr,
+                            NETOS_MACADDR_LEN);
 
     return NETOS_STATUS_SUCCESS;
 }
@@ -122,25 +206,25 @@ static const struct {
     {
         NETOS_ICMP6_TYPE_ECHO_REQ,
         NETOS_ICMP6_CODE_ECHO_REQ,
-        NULL,
+        netos_icmp6_encode_echo_req,
         netos_icmp6_decode_echo_req
     },
     {
         NETOS_ICMP6_TYPE_ECHO_REPLY,
         NETOS_ICMP6_CODE_ECHO_REPLY,
-        NULL,
+        netos_icmp6_encode_echo_reply,
         netos_icmp6_decode_echo_reply
     },
     {
         NETOS_ICMP6_TYPE_NS,
         NETOS_ICMP6_CODE_NS,
-        NULL,
+        netos_icmp6_encode_ns,
         netos_icmp6_decode_ns
     },
     {
         NETOS_ICMP6_TYPE_NA,
         NETOS_ICMP6_CODE_NA,
-        NULL,
+        netos_icmp6_encode_na,
         netos_icmp6_decode_na
     }
 };
