@@ -168,7 +168,7 @@ static netos_status_t netos_icmp6_encode_echo_req(netos_icmp6_hdr_t *icmp6_hdr,
     pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_req.identifier);
     pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_req.seq_no);
 
-    if (icmp6_hdr->echo_req.data || (icmp6_hdr->echo_req.data_len != 0)) {
+    if (icmp6_hdr->echo_req.data && (icmp6_hdr->echo_req.data_len != 0)) {
         pkt_buffer_encode_bytes(pkt_buf,
                                 icmp6_hdr->echo_req.data,
                                 icmp6_hdr->echo_req.data_len);
@@ -182,7 +182,7 @@ static netos_status_t netos_icmp6_encode_echo_reply(netos_icmp6_hdr_t *icmp6_hdr
     pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_reply.identifier);
     pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->echo_reply.seq_no);
 
-    if (icmp6_hdr->echo_reply.data || (icmp6_hdr->echo_reply.data_len != 0)) {
+    if (icmp6_hdr->echo_reply.data && (icmp6_hdr->echo_reply.data_len != 0)) {
         pkt_buffer_encode_bytes(pkt_buf,
                                 icmp6_hdr->echo_reply.data,
                                 icmp6_hdr->echo_reply.data_len);
