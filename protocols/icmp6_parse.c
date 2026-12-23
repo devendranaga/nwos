@@ -83,11 +83,19 @@ static netos_status_t netos_icmp6_decode_ns(netos_icmp6_hdr_t *icmp6_hdr,
                     pkt_buffer_decode_bytes(pkt_buf,
                                             icmp6_hdr->ns.u.sll_addr.sll_addr,
                                             NETOS_MACADDR_LEN);
+                } else {
+                    return NETOS_STATUS_ICMP6_MALFORMED_PKT;
                 }
             } break;
             default:
                 // shift by len bytes safely
-                pkt_buffer_inc_rx_offset(pkt_buf, (len * 8) - 2);
+                if (len != 0) {
+                    pkt_buffer_inc_rx_offset(pkt_buf, (len * 8) - 2);
+                }
+                if (len == 0) {
+                    return NETOS_STATUS_ICMP6_MALFORMED_PKT;
+                }
+            break;
         }
     }
 
@@ -136,10 +144,18 @@ static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
                     pkt_buffer_decode_bytes(pkt_buf,
                                             icmp6_hdr->na.u.tll_addr.tll_addr,
                                             NETOS_MACADDR_LEN);
+                } else {
+                    return NETOS_STATUS_ICMP6_MALFORMED_PKT;
                 }
             } break;
             default:
-                pkt_buffer_inc_rx_offset(pkt_buf, (len * 8) - 2);
+                if (len != 0) {
+                    pkt_buffer_inc_rx_offset(pkt_buf, (len * 8) - 2);
+                }
+                if (len == 0) {
+                    return NETOS_STATUS_ICMP6_MALFORMED_PKT;
+                }
+            break;
         }
     }
 
