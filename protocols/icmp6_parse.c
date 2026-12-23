@@ -64,8 +64,11 @@ static netos_status_t netos_icmp6_decode_ns(netos_icmp6_hdr_t *icmp6_hdr,
                             icmp6_hdr->ns.target_addr,
                             NETOS_IPV6_ADDR_LEN);
     while (pkt_buf->offset < pkt_buf->rx_len) {
-        pkt_buffer_decode_byte(pkt_buf, &type);
-        pkt_buffer_decode_byte(pkt_buf, &len);
+
+        if (pkt_buffer_remaining_rx_len(pkt_buf) >= 2) {
+            pkt_buffer_decode_byte(pkt_buf, &type);
+            pkt_buffer_decode_byte(pkt_buf, &len);
+        }
 
         switch (type) {
             case NETOS_ICMP6_NS_OPT_SLL: {
@@ -73,12 +76,15 @@ static netos_status_t netos_icmp6_decode_ns(netos_icmp6_hdr_t *icmp6_hdr,
                     return NETOS_STATUS_ICMP6_MALFORMED_PKT;
                 }
 
-                pkt_buffer_decode_bytes(pkt_buf,
-                                        icmp6_hdr->ns.u.sll_addr.sll_addr,
-                                        NETOS_MACADDR_LEN);
+                if (pkt_buffer_remaining_rx_len(pkt_buf) >= NETOS_MACADDR_LEN) {
+                    pkt_buffer_decode_bytes(pkt_buf,
+                                            icmp6_hdr->ns.u.sll_addr.sll_addr,
+                                            NETOS_MACADDR_LEN);
+                }
             } break;
             default:
-                return NETOS_STATUS_ICMP6_MALFORMED_PKT;
+                // shift by len bytes safely
+                pkt_buffer_inc_rx_offset(pkt_buf, len);
         }
     }
 
@@ -108,8 +114,11 @@ static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
                             icmp6_hdr->na.target_addr,
                             NETOS_IPV6_ADDR_LEN);
     while (pkt_buf->offset < pkt_buf->rx_len) {
-        pkt_buffer_decode_byte(pkt_buf, &type);
-        pkt_buffer_decode_byte(pkt_buf, &len);
+
+        if (pkt_buffer_remaining_rx_len(pkt_buf) >= 2) {
+            pkt_buffer_decode_byte(pkt_buf, &type);
+            pkt_buffer_decode_byte(pkt_buf, &len);
+        }
 
         switch (type) {
             case NETOS_ICMP6_NA_OPT_TLL: {
@@ -117,12 +126,14 @@ static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
                     return NETOS_STATUS_ICMP6_MALFORMED_PKT;
                 }
 
-                pkt_buffer_decode_bytes(pkt_buf,
-                                        icmp6_hdr->na.u.tll_addr.tll_addr,
-                                        NETOS_MACADDR_LEN);
+                if (pkt_buffer_remaining_rx_len(pkt_buf) >= NETOS_MACADDR_LEN) {
+                    pkt_buffer_decode_bytes(pkt_buf,
+                                            icmp6_hdr->na.u.tll_addr.tll_addr,
+                                            NETOS_MACADDR_LEN);
+                }
             } break;
             default:
-                return NETOS_STATUS_ICMP6_MALFORMED_PKT;
+                pkt_buffer_inc_rx_offset(pkt_buf, len);
         }
     }
 
