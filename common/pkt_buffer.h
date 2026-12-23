@@ -118,6 +118,15 @@ static inline uint32_t pkt_buffer_remaining_rx_len(pkt_buffer_t *pkt_buf)
     return 0;
 }
 
+static inline bool pkt_buffer_has_room(pkt_buffer_t *pkt_buf, uint32_t len)
+{
+    if (sizeof(pkt_buf->buffer) >= (pkt_buf->offset + len)) {
+        return true;
+    }
+
+    return false;
+}
+
 static inline bool pkt_buffer_has_short_rx_len(pkt_buffer_t *pkt_buf, uint16_t len)
 {
     return (pkt_buf->offset + len) > pkt_buf->rx_len;
