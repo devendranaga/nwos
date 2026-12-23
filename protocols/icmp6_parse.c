@@ -65,6 +65,9 @@ static netos_status_t netos_icmp6_decode_ns(netos_icmp6_hdr_t *icmp6_hdr,
                             NETOS_IPV6_ADDR_LEN);
     while (pkt_buf->offset < pkt_buf->rx_len) {
 
+        type = 0;
+        len = 0;
+
         if (pkt_buffer_remaining_rx_len(pkt_buf) >= 2) {
             pkt_buffer_decode_byte(pkt_buf, &type);
             pkt_buffer_decode_byte(pkt_buf, &len);
@@ -84,7 +87,7 @@ static netos_status_t netos_icmp6_decode_ns(netos_icmp6_hdr_t *icmp6_hdr,
             } break;
             default:
                 // shift by len bytes safely
-                pkt_buffer_inc_rx_offset(pkt_buf, len);
+                pkt_buffer_inc_rx_offset(pkt_buf, (len * 8) - 2);
         }
     }
 
@@ -115,6 +118,9 @@ static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
                             NETOS_IPV6_ADDR_LEN);
     while (pkt_buf->offset < pkt_buf->rx_len) {
 
+        type = 0;
+        len = 0;
+
         if (pkt_buffer_remaining_rx_len(pkt_buf) >= 2) {
             pkt_buffer_decode_byte(pkt_buf, &type);
             pkt_buffer_decode_byte(pkt_buf, &len);
@@ -133,7 +139,7 @@ static netos_status_t netos_icmp6_decode_na(netos_icmp6_hdr_t *icmp6_hdr,
                 }
             } break;
             default:
-                pkt_buffer_inc_rx_offset(pkt_buf, len);
+                pkt_buffer_inc_rx_offset(pkt_buf, (len * 8) - 2);
         }
     }
 
