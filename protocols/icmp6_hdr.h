@@ -126,6 +126,17 @@ typedef struct {
 netos_status_t netos_icmp6_decode(netos_icmp6_hdr_t *icmp6_hdr,
                                   pkt_buffer_t *pkt_buf);
 
+/**
+ * @brief - encode ICMP6 header.
+ *
+ * @param [in] icmp6_hdr - ICMPv6 header.
+ * @param [inout] pkt_buf - packet buffer.
+ *
+ * @return NETOS_STATUS_SUCCESS on success and error code on failure.
+ */
+netos_status_t netos_icmp6_encode(netos_icmp6_hdr_t *icmp6_hdr,
+                                  pkt_buffer_t *pkt_buf);
+
 #if defined(__cplusplus)
 }
 #endif

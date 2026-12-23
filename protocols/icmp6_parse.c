@@ -275,3 +275,27 @@ netos_status_t netos_icmp6_decode(netos_icmp6_hdr_t *icmp6_hdr,
     return ret;
 }
 
+netos_status_t netos_icmp6_encode(netos_icmp6_hdr_t *icmp6_hdr,
+                                  pkt_buffer_t *pkt_buf)
+{
+    netos_status_t ret = NETOS_STATUS_ICMP6_MALFORMED_PKT;
+    uint32_t i;
+
+    pkt_buffer_encode_byte(pkt_buf, icmp6_hdr->type);
+    pkt_buffer_encode_byte(pkt_buf, icmp6_hdr->code);
+    pkt_buffer_encode_2_bytes(pkt_buf, icmp6_hdr->checksum);
+
+    for (i = 0; i < sizeof(netos_icmp6_callbacks) /
+                    sizeof(netos_icmp6_callbacks[0]); i ++) {
+        if ((netos_icmp6_callbacks[i].type == icmp6_hdr->type) &&
+            (netos_icmp6_callbacks[i].code == icmp6_hdr->code)) {
+            if (netos_icmp6_callbacks[i].encode_callback) {
+                ret = netos_icmp6_callbacks[i].encode_callback(icmp6_hdr, pkt_buf);
+                break;
+            }
+        }
+    }
+
+    return ret;
+}
+
