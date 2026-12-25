@@ -242,6 +242,42 @@ netos_config_parse_icmp_config(netos_config_t *config,
     return ret;
 }
 
+static const struct {
+    const char *name;
+    netos_status_t (*callback_fn)(netos_config_t *config,
+                                  xmlDocPtr doc, xmlNode *node);
+} secy_config_callbacks[] = {
+    { "ifname", netos_config_parse_secy_ifname },
+    { "cipher_suite", netos_config_parse_secy_cipher_suite },
+    { "tx_sc_config", netos_config_parse_secy_tx_sc_config },
+    { "rx_sc_config", netos_config_parse_secy_rx_sc_config },
+};
+
+static netos_status_t
+netos_config_parse_secy_config(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    xmlNode *iter;
+    netos_status_t *ret = NETOS_STATUS_SUCCESS;
+    uint32_t i;
+
+    for (iter = node->children; iter; iter = iter->next) {
+        if (iter->type == XML_ELEMENT_NODE) {
+            for (i = 0; i < NETOS_SIZEOF_ARRAY(secy_config_callbacks); i ++) {
+                if (strcmp((const char *)iter->name,
+                            secy_config_callbacks[i].name) == 0) {
+                    ret = secy_config_callbacks[i].callback_fn(config, doc, iter);
+                    if (ret != NETOS_STATUS_SUCCESS) {
+                        return ret;
+                    }
+                }
+            }
+        }
+    }
+
+    return NETOS_STATUS_SUCCESS;
+}
+
 static netos_status_t
 netos_config_parse_macsec_config(netos_config_t *config,
                                  xmlDocPtr doc, xmlNode *node)
@@ -249,10 +285,14 @@ netos_config_parse_macsec_config(netos_config_t *config,
     xmlNode *iter;
     netos_status_t ret = NETOS_STATUS_SUCCESS;
 
-    return ret;
-
     for (iter = node->children; iter; iter = iter->next) {
         if (iter->type == XML_ELEMENT_NODE) {
+            if (strcmp((const char *)iterm->name, "secy") == 0) {
+                ret = netos_config_parse_secy_config(config, doc, iter);
+                if (ret != NETOS_STATUS_SUCCESS) {
+                    return ret;
+                }
+            }
         }
     }
 

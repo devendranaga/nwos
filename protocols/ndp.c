@@ -127,7 +127,7 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
 
         NETOS_NDP_IP6ADDR_INIT(entry->ip6addr_list);
         memcpy(entry->ip6addr_list->ip6addr,
-               src_ip6addr,
+               my_ip6addr,
                NETOS_IPV6_ADDR_LEN);
 
         clock_gettime(CLOCK_REALTIME, &entry->ip6addr_list->last_updated);

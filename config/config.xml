@@ -30,13 +30,13 @@
             <secy>
                 <ifname>dummy0</ifname>
                 <cipher_suite>aes_gcm_128</cipher_suite>
-                <tx_sci_config>
+                <tx_sc_config>
                     <tx_sci>00:11:22:00:11:22:33:44</tx_sci>
                     <tx_an>0</tx_an>
                     <tx_pn>1</tx_pn>
                     <sak>macsec.bin</sak>
-                </tx_sci_config>
-                <rx_sci_config>
+                </tx_sc_config>
+                <rx_sc_config>
                     <rx_sci>00:12:22:00:12:22:00:11</rx_sci>
                     <replay_protect>true</replay_protect>
                     <replay_window>64</replay_window>
@@ -44,7 +44,7 @@
                     <rx_an>0</rx_an>
                     <rx_pn>1</rx_pn>
                     <sak>macsec.bin</sak>
-                </rx_sci_config>
+                </rx_sc_config>
             </secy>
         </macsec>
         <arp>

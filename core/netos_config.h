@@ -84,14 +84,29 @@ typedef struct netos_vlan_table_config {
     netos_vlan_entry_t *entries;
 } netos_vlan_table_config_t;
 
+typedef struct netos_macsec_txsc_config {
+    uint8_t     tx_sci[8];
+    uint8_t     tx_an;
+    uint32_t    tx_pn;
+    const char  *sak;
+} netos_macsec_txsc_config_t;
+
+typedef struct netos_macsec_rxsc_config {
+    uint8_t     rx_sci[8];
+    bool        replay_protect;
+    uint32_t    replay_window;
+    bool        validate_frames;
+    uint8_t     rx_an;
+    uint32_t    rx_pn;
+    const char  *sak;
+    struct netos_macsec_rxsc_config *next;
+} netos_macsec_rxsc_config_t;
+
 typedef struct netos_macsec_secy_entry_config {
     char        *ifname;
     uint32_t    cipher_suite;
-    uint8_t     tx_sci[8];
-    uint8_t     tx_an;
-    uint8_t     rx_sci[8];
-    uint8_t     rx_an;
-    char        *macsec_key;
+    netos_macsec_txsc_config_t *txsc;
+    netos_macsec_rxsc_config_t *rxsc;
 
     struct netos_macsec_secy_entry_config *next;
 } netos_macsec_secy_entry_config_t;
