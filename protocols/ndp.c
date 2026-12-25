@@ -88,12 +88,12 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
     netos_ndp_ctx_t *ndp_ctx = ctx;
     netos_ndp_entry_t *entry;
     struct netos_ndp_key key;
-    uint8_t *src_ip6addr;
+    uint8_t *my_ip6addr;
     bool ip_match = false;
 
     // match the ip first if its our, if not drop it
-    src_ip6addr = pkt_parser->l4.icmp6_hdr.ns.target_addr;
-    ip_match = netos_ndp_ip6addr_match(pkt_buf, src_ip6addr);
+    my_ip6addr = pkt_parser->l4.icmp6_hdr.ns.target_addr;
+    ip_match = netos_ndp_ip6addr_match(pkt_buf, my_ip6addr);
     if (ip_match == false) {
         return;
     }
@@ -140,7 +140,7 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
         // on a match, update the ipv6addr timestamp
         while (ip6addr) {
             if (memcmp(ip6addr->ip6addr,
-                       src_ip6addr, NETOS_IPV6_ADDR_LEN) == 0) {
+                       my_ip6addr, NETOS_IPV6_ADDR_LEN) == 0) {
                 clock_gettime(CLOCK_REALTIME, &ip6addr->last_updated);
                 return;
             }
@@ -159,7 +159,7 @@ static void netos_ndp_process_ns(netos_ndp_ctx_t *ctx,
         NETOS_NDP_IP6ADDR_INIT(item);
 
         // update the new ip address and the timestamp
-        memcpy(item->ip6addr, src_ip6addr, NETOS_IPV6_ADDR_LEN);
+        memcpy(item->ip6addr, my_ip6addr, NETOS_IPV6_ADDR_LEN);
         clock_gettime(CLOCK_REALTIME, &item->last_updated);
         if (last) {
             last->next = item;

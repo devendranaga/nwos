@@ -11,7 +11,8 @@
 #include "netos_config.h"
 #include "packet_parser.h"
 
-#define NETOS_NDP_CACHE_MAX_LEN 64
+#define NETOS_NDP_CACHE_MAX_LEN 128
+#define NETOS_NDP_IPADDR_LIST_MAX 64
 
 typedef enum {
     NETOS_NDP_STATE_INIT = 1,
