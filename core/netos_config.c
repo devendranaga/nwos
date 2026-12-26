@@ -242,6 +242,34 @@ netos_config_parse_icmp_config(netos_config_t *config,
     return ret;
 }
 
+static netos_status_t
+netos_config_parse_secy_ifname(netos_config_t *config,
+                               xmlDocPtr doc, xmlNode *node)
+{
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t
+netos_config_parse_secy_cipher_suite(netos_config_t *config,
+                                     xmlDocPtr doc, xmlNode *node)
+{
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t
+netos_config_parse_secy_tx_sc_config(netos_config_t *config,
+                                     xmlDocPtr doc, xmlNode *node)
+{
+    return NETOS_STATUS_SUCCESS;
+}
+
+static netos_status_t
+netos_config_parse_secy_rx_sc_config(netos_config_t *config,
+                                     xmlDocPtr doc, xmlNode *node)
+{
+    return NETOS_STATUS_SUCCESS;
+}
+
 static const struct {
     const char *name;
     netos_status_t (*callback_fn)(netos_config_t *config,
@@ -258,7 +286,7 @@ netos_config_parse_secy_config(netos_config_t *config,
                                xmlDocPtr doc, xmlNode *node)
 {
     xmlNode *iter;
-    netos_status_t *ret = NETOS_STATUS_SUCCESS;
+    netos_status_t ret = NETOS_STATUS_SUCCESS;
     uint32_t i;
 
     for (iter = node->children; iter; iter = iter->next) {
@@ -287,7 +315,7 @@ netos_config_parse_macsec_config(netos_config_t *config,
 
     for (iter = node->children; iter; iter = iter->next) {
         if (iter->type == XML_ELEMENT_NODE) {
-            if (strcmp((const char *)iterm->name, "secy") == 0) {
+            if (strcmp((const char *)iter->name, "secy") == 0) {
                 ret = netos_config_parse_secy_config(config, doc, iter);
                 if (ret != NETOS_STATUS_SUCCESS) {
                     return ret;
