@@ -93,10 +93,10 @@ typedef struct {
     (__icmp6_hdr).type                      = NETOS_ICMP6_TYPE_ECHO_REPLY;\
     (__icmp6_hdr).code                      = NETOS_ICMP6_CODE_ECHO_REPLY;\
     (__icmp6_hdr).checksum                  = 0;\
-    (__icmp6_hdr).u.echo_reply.identifier   = __id;\
-    (__icmp6_hdr).u.echo_reply.seq_no       = __seq_no;\
-    (__icmp6_hdr).u.echo_reply.data         = NULL;\
-    (__icmp6_hdr).u.echo_reply.data_len     = 0;\
+    (__icmp6_hdr).echo_reply.identifier     = __id;\
+    (__icmp6_hdr).echo_reply.seq_no         = __seq_no;\
+    (__icmp6_hdr).echo_reply.data           = NULL;\
+    (__icmp6_hdr).echo_reply.data_len       = 0;\
 } while (0)
 
 /**

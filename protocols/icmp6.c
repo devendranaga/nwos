@@ -49,6 +49,46 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
                                  netos_packet_data_t *parsed_data,
                                  pkt_buffer_t *pkt_buf)
 {
+    pkt_buffer_t *buf;
+    netos_eth_hdr_t eh;
+    netos_ipv6_hdr_t ipv6_h;
+    netos_icmp6_hdr_t icmp6_h;
+
+    if (!pkt_buf->in_intf) {
+        return;
+    }
+
+    buf = netos_buffer_pool_get_buffer(icmp6_ctx->icmp6_pool);
+    if (!buf) {
+        return;
+    }
+
+    pkt_buffer_ref_count_up(buf);
+
+    pkt_buffer_reset(buf);
+    buf->out_intf = pkt_buf->in_intf;
+
+    NETOS_ETH_DEFAULTS(eh, parsed_data->eh.src, parsed_data->eh.dst, NETOS_ETHERTYPE_IPV6);
+    netos_eth_encode(&eh, buf);
+
+    NETOS_IPV6_DEFAULTS(ipv6_h,
+                        parsed_data->l3.ipv6_hdr.src_ipaddr,
+                        parsed_data->l3.ipv6_hdr.dst_ipaddr,
+                        parsed_data->l3.ipv6_hdr.hop_limit,
+                        NETOS_PROTOCOL_ICMP6,
+                        0);
+    netos_ipv6_encode(&ipv6_h, buf);
+
+    NETOS_ICMP6_ECHO_REPLY_DEFAULTS(icmp6_h,
+                                    parsed_data->l4.icmp6_hdr.echo_req.identifier,
+                                    parsed_data->l4.icmp6_hdr.echo_req.seq_no);
+    netos_icmp6_encode(&icmp6_h, buf);
+
+    pkt_buffer_set_tx_len_default(buf);
+
+    netos_egress_enque(buf->out_intf->egress_ctrl,
+                       NETOS_EGRESS_ALG_SP,
+                       buf);
 }
 
 void netos_icmp6_rx(void *ctx,

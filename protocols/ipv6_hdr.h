@@ -62,6 +62,23 @@ typedef struct {
     } options;
 } netos_ipv6_hdr_t;
 
+#define NETOS_IPV6_DEFAULTS(__ipv6,\
+                            __src_ipaddr,\
+                            __dst_ipaddr,\
+                            __hop_limit,\
+                            __nh,\
+                            __flow_lable) do {\
+    (__ipv6).version        = NETOS_IPV6_VERSION;\
+    (__ipv6).dscp           = 0;\
+    (__ipv6).ecn            = 0;\
+    (__ipv6).flow_lable     = __flow_lable;\
+    (__ipv6).payload_len    = 0;\
+    (__ipv6).nh             = __nh;\
+    (__ipv6).hop_limit      = __hop_limit;\
+    memcpy((__ipv6).src_ipaddr, __src_ipaddr, NETOS_IPV6_ADDR_LEN);\
+    memcpy((__ipv6).dst_ipaddr, __dst_ipaddr, NETOS_IPV6_ADDR_LEN);\
+} while (0)
+
 /**
  * @brief - Decode IPv6 frame.
  *
