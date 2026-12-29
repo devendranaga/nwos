@@ -45,9 +45,8 @@ mod tests {
 
     #[test]
     fn test_pcap() {
-        let mut p_handle_1 = pcap::netos_pcap_parser::new();
-        let ret = p_handle_1.read("tests/tcp.pcap".to_string(),
-                                  read_pcap_callback);
+        let mut p_handle_1 = pcap::netos_pcap_parser::new(read_pcap_callback);
+        let ret = p_handle_1.read("tests/tcp.pcap".to_string());
         if ret != 0 {
             panic!("failed to open pcap file");
             return;

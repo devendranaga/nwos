@@ -74,9 +74,9 @@ fn netos_pktdump_read_callback(pkt : &mut pcap::netos_pcap_packet_header) {
     netos_pktdump_parse_frame(pkt);
 }
 
-fn netos_pktdump_pcapfile_parse(filename : &String) {
-    let mut pcap_parser = pcap::netos_pcap_parser::new();
-    let ret = pcap_parser.read(filename.to_string(), netos_pktdump_read_callback);
+fn netos_pktdump_pcapfile_parse(filename : &String, summarize : bool) {
+    let mut pcap_parser = pcap::netos_pcap_parser::new(netos_pktdump_read_callback);
+    let ret = pcap_parser.read(filename.to_string());
     if ret != 0 {
         println!("invalid pcap file format in {}", filename);
     }
@@ -95,13 +95,22 @@ fn main() {
                             .help("PCAP file path")
                             .default_value("")
                     )
+                    .arg(
+                        Arg::new("summarize")
+                            .short('r')
+                            .long("summarize")
+                            .value_name("summarize")
+                            .help("summarize the PCAP file")
+                            .action(ArgAction::SetTrue)
+                    )
                     .get_matches();
 
     let pcap_filename = matches.get_one::<String>("pcap filename").unwrap();
+    let summarize = matches.get_flag("summarize");
 
     if pcap_filename != "" {
         println!("pcapfile : {}", pcap_filename);
-        netos_pktdump_pcapfile_parse(&pcap_filename);
+        netos_pktdump_pcapfile_parse(&pcap_filename, summarize);
     }
 }
 

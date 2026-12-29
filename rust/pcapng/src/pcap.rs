@@ -38,7 +38,8 @@ pub struct netos_pcap_packet_header {
 ///
 /// Defines the pcap parser interface
 pub struct netos_pcap_parser {
-    fd : i32
+    fd : i32,
+    read_callback : fn(pkt : &mut netos_pcap_packet_header),
 }
 
 fn get_u32(buf : &[u8], offset : usize) -> u32 {
@@ -99,9 +100,10 @@ impl netos_pcap_packet_header {
 impl netos_pcap_parser {
     ///
     /// clear the netos_pcap_parser items
-    pub fn new() -> Self {
+    pub fn new(read_callback : fn(pkt : &mut netos_pcap_packet_header)) -> Self {
         Self {
-            fd : -1
+            fd : -1,
+            read_callback : read_callback
         }
     }
 
@@ -118,15 +120,13 @@ impl netos_pcap_parser {
     ///     println!("recieved packet length {}", pkt.incl_len);
     /// }
     ///
-    /// let mut pcap_handle = pcap::netos_pcap_parser::new();
-    /// let ret = pcap_handle.read("./test/tcp.pcap".to_string(), read_pcap_callback);
+    /// let mut pcap_handle = pcap::netos_pcap_parser::new(read_pcap_callback);
+    /// let ret = pcap_handle.read("./test/tcp.pcap".to_string());
     /// if ret != 0 {
     ///     println!("invalid capture data\n");
     /// }
     /// ```
-    pub fn read(&mut self,
-                filename : String,
-                read_callback : fn(pkt : &mut netos_pcap_packet_header)) -> i32 {
+    pub fn read(&mut self, filename : String) -> i32 {
 
         let path_libc = CString::new(filename).expect("Cstring::new failed");
         let mut pcap_gl_hdr = netos_pcap_global_header::new();
@@ -189,7 +189,7 @@ impl netos_pcap_parser {
 
                 pcap_hdr.packet_data.extend_from_slice(
                             &buf[0..pcap_hdr.incl_len as usize]);
-                read_callback(&mut pcap_hdr);
+                (self.read_callback)(&mut pcap_hdr);
             }
         }
     }
