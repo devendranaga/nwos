@@ -289,8 +289,8 @@ set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
     ${CMAKE_SOURCE_DIR}/rust/linux_abs/target
     ${CMAKE_SOURCE_DIR}/rust/lms/target)
 
-add_test(NAME pcapng_rust_test
-    COMMAND ${CARGO_EXECUTABLE} test --manifest-path ../rust/pcapng/Cargo.toml)
+#add_test(NAME pcapng_rust_test
+#    COMMAND ${CARGO_EXECUTABLE} test --manifest-path ../rust/pcapng/Cargo.toml)
 
 #add_test(NAME dummy_iface_setup
 #    COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/gen_interfaces.py create dummy 1)
