@@ -102,5 +102,9 @@ impl netos_pkt_buffer {
     }
 
     pub fn set_len(&mut self, len : usize) { self.rx_len = len; }
+
+    pub fn has_min_len(&mut self, len : usize) -> bool {
+        return (self.offset + len) <= self.rx_len;
+    }
 }
 

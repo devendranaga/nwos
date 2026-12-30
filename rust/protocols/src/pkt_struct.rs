@@ -4,6 +4,7 @@ use crate::pkt_buffer::netos_pkt_buffer;
 use crate::eth;
 use crate::arp;
 use crate::ipv4;
+use crate::icmp;
 
 pub struct valid_bits {
     pub eth : bool,
@@ -25,6 +26,7 @@ pub struct packet {
     pub eth_hdr : eth::eth_hdr,
     pub arp_hdr : arp::arp_hdr,
     pub ipv4_hdr : ipv4::ipv4_hdr,
+    pub icmp_hdr : icmp::icmp_hdr,
     pub valid   : valid_bits,
 }
 
@@ -34,6 +36,7 @@ impl packet {
             eth_hdr : eth::eth_hdr::new(),
             arp_hdr : arp::arp_hdr::new(),
             ipv4_hdr : ipv4::ipv4_hdr::new(),
+            icmp_hdr : icmp::icmp_hdr::new(),
             valid   : valid_bits::new(),
         }
     }
