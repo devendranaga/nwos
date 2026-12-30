@@ -53,6 +53,10 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
     netos_eth_hdr_t eh;
     netos_ipv6_hdr_t ipv6_h;
     netos_icmp6_hdr_t icmp6_h;
+    uint32_t icmp6_start_off;
+    uint32_t checksum_off;
+    uint32_t remaining_len;
+    uint16_t checksum;
 
     if (!pkt_buf->in_intf) {
         return;
@@ -82,7 +86,23 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
     NETOS_ICMP6_ECHO_REPLY_DEFAULTS(icmp6_h,
                                     parsed_data->l4.icmp6_hdr.echo_req.identifier,
                                     parsed_data->l4.icmp6_hdr.echo_req.seq_no);
+
+    /**
+     * FIXME: here the reply must also contain the request bytes.
+     */
+    icmp6_start_off = buf->offset;
+    checksum_off = icmp6_start_off + 2;
     netos_icmp6_encode(&icmp6_h, buf);
+
+    remaining_len = buf->offset - icmp6_start_off;
+
+    checksum = netos_generate_checksum_l4_icmp6(icmp6_start_off,
+                                                remaining_len,
+                                                buf,
+                                                parsed_data->l3.ipv6_hdr.src_ipaddr,
+                                                parsed_data->l3.ipv6_hdr.dst_ipaddr);
+    buf->buffer[checksum_off] = (checksum & 0xFF00) >> 8;
+    buf->buffer[checksum_off + 1] = (checksum & 0x00FF);
 
     pkt_buffer_set_tx_len_default(buf);
 
