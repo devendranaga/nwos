@@ -3,20 +3,32 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "pkt_buffer.h"
+#include "netos_status.h"
 
-#define NETOS_MKA_SCI_LEN           8
-#define NETOS_MKA_MI_LEN            12
-#define NETOS_MKA_ALG_AGILITY_LEN   4
-#define NETOS_MKA_CKN_LEN           16
-#define NETOS_MKA_NUM_PEERS         16
-#define NETOS_MKA_WRAP_KEY_LEN      40
-#define NETOS_MKA_ICV_LEN           16
+#define NETOS_IEEE_8021X_2020_VERSION       3
+#define NETOS_IEEE_8021X_2020_TYPE_MKA      5
 
-#define NETOS_MKA_PP_VALID          0x0001
-#define NETOS_MKA_LP_VALID          0x0002
-#define NETOS_MKA_MP_VALID          0x0004
-#define NETOS_MKA_DP_VALID          0x0008
-#define NETOS_MKA_ICV_VALID         0x0010
+#define NETOS_MKA_VERSION                   3
+#define NETOS_MKA_SCI_LEN                   8
+#define NETOS_MKA_MI_LEN                    12
+#define NETOS_MKA_ALG_AGILITY_LEN           4
+#define NETOS_MKA_CKN_LEN                   16
+#define NETOS_MKA_NUM_PEERS                 16
+#define NETOS_MKA_WRAP_KEY_LEN              40
+#define NETOS_MKA_ICV_LEN                   16
+
+#define NETOS_MKA_LP_PARAMSET_TYPE          1
+#define NETOS_MKA_PP_PARAMSET_TYPE          2
+#define NETOS_MKA_MACSEC_SAK_PARAMSET_TYPE  3
+#define NETOS_MKA_DIST_SAK_PARAMSET_TYPE    4
+#define NETOS_MKA_ICV_PARAMSET_TYPE         255
+
+#define NETOS_MKA_PP_VALID                  0x0001
+#define NETOS_MKA_LP_VALID                  0x0002
+#define NETOS_MKA_MP_VALID                  0x0004
+#define NETOS_MKA_DP_VALID                  0x0008
+#define NETOS_MKA_ICV_VALID                 0x0010
 
 typedef struct {
     uint8_t     version;
