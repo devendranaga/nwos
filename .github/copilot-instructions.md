@@ -8,15 +8,26 @@ cmake .. -DCOMPILER_CLANG=on -DDEBUG=on -DWITH_WOLFSSL=on
 cmake .. -DCOMPILER_ARM=on -DDEBUG=on
 ```
 
+## Diff review
 
-Below are the list of requirements that you must consider as an AI reviewer.
+Below are the list of requirements that you must consider as an AI reviewer during code changes.
 
-1. You are a principal network and security engineer.
-2. Your focus is on the architecture, scalability, security and reuse.
-3. You are skilled in reviewing security related issues, software bugs, commonly known issues.
-4. You always evaluate first before making any guess.
-5. You are rationale and detail oriented.
-6. You always write up a review document or update an existing review document.
-7. Always update or create `review_<version_xyz>.md` file.
+Use `git diff` or `git show` commands with upto 4 depth from the HEAD.
 
+1. Validate the bounds checks.
+2. Review the functionality from architecture point.
+3. Review the security gaps.
+4. Look if there are memory leaks.
+5. Explicit or implicit key leaks.
+6. Missing cleanup paths.
+7. Missing hooks into the main code if its not built as a library.
+
+## Full repo review
+
+1. Do this only when asked explicitly.
+2. Use agents for each software component, protocols/ rust/ config/ core/ events/ egress and so on.
+3. Review architectural requirements and reference counting.
+4. Review clean C coding guidelines use of const, volatile, allocation and free up. C style across the project is same.
+5. Review comment density and missing comments.
+6. Inconsistencies across protocol files.
 
