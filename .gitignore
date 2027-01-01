@@ -1,0 +1,11 @@
+/target
+tags
+build/
+rust/*/target/
+perf_data
+*.pcap
+*.docx
+rust/*/Cargo.lock
+python3/__pycache__
+cscope.*
+*.pcapng

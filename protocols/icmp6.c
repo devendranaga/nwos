@@ -103,8 +103,8 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
     checksum = netos_generate_checksum_l4_icmp6(icmp6_start_off,
                                                 remaining_len,
                                                 buf,
-                                                parsed_data->l3.ipv6_hdr.src_ipaddr,
-                                                parsed_data->l3.ipv6_hdr.dst_ipaddr);
+                                                parsed_data->l3.ipv6_hdr.dst_ipaddr,
+                                                parsed_data->l3.ipv6_hdr.src_ipaddr);
     buf->buffer[checksum_off] = (checksum & 0xFF00) >> 8;
     buf->buffer[checksum_off + 1] = (checksum & 0x00FF);
 
