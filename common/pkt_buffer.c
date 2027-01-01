@@ -27,7 +27,7 @@ void pkt_buffer_ref_count_up(pkt_buffer_t *pkt_buf)
 void pkt_buffer_ref_count_up_n(pkt_buffer_t *pkt_buf, uint32_t count)
 {
     pthread_mutex_lock(&pkt_buf->lock);
-    pkt_buf->ref_count += 2;
+    pkt_buf->ref_count += count;
     pthread_mutex_unlock(&pkt_buf->lock);
 }
 
@@ -42,7 +42,8 @@ void pkt_buffer_ref_count_down(pkt_buffer_t *pkt_buf)
 
 bool pkt_buffer_rx_frame_in_range(pkt_buffer_t *pkt_buf, uint32_t hdr_len)
 {
-    return (pkt_buf->rx_len >= (pkt_buf->offset + hdr_len));
+    return (hdr_len <= pkt_buf->rx_len) &&
+           (pkt_buf->offset <= (pkt_buf->rx_len - hdr_len));
 }
 
 void pkt_buffer_decode_byte(pkt_buffer_t *pkt_buf, uint8_t *u8)

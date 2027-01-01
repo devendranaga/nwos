@@ -72,15 +72,19 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
     pkt_buffer_reset(buf);
     buf->out_intf = pkt_buf->in_intf;
 
-    NETOS_ETH_DEFAULTS(eh, parsed_data->eh.src, parsed_data->eh.dst, NETOS_ETHERTYPE_IPV6);
+    NETOS_ETH_DEFAULTS(eh,
+                       parsed_data->eh.src,
+                       pkt_buf->in_intf->mac,
+                       NETOS_ETHERTYPE_IPV6);
     netos_eth_encode(&eh, buf);
 
     NETOS_IPV6_DEFAULTS(ipv6_h,
-                        parsed_data->l3.ipv6_hdr.src_ipaddr,
                         parsed_data->l3.ipv6_hdr.dst_ipaddr,
+                        parsed_data->l3.ipv6_hdr.src_ipaddr,
                         parsed_data->l3.ipv6_hdr.hop_limit,
                         NETOS_PROTOCOL_ICMP6,
                         0);
+    ipv6_h.payload_len = NETOS_ICMP6_HDR_LEN_DEFAULT + NETOS_ICMP6_ECHO_LEN;
     netos_ipv6_encode(&ipv6_h, buf);
 
     NETOS_ICMP6_ECHO_REPLY_DEFAULTS(icmp6_h,

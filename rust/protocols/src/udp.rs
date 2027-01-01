@@ -1,5 +1,4 @@
+#![allow(non_camel_case_types)]
 
-#[path = "pkt_buffer.rs"]
-
-pub mod pkt_buffer;
+use crate::pkt_buffer;
 

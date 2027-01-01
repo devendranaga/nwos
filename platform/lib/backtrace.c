@@ -14,6 +14,6 @@ void netos_backtrace(void)
 
     backtrace_symbols_fd(buffers, num_frames, STDERR_FILENO);
 
-    exit(EXIT_FAILURE);
+    _exit(EXIT_FAILURE);
 }
 

@@ -42,6 +42,13 @@ else() # production build options
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D_FORTIFY_SOURCE=3 -fPIE")
 endif()
 
+if(STATIC_BUILD)
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
+elseif(DEBUG)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsanitize=address -fsanitize=bounds")
+endif()
+
+
 SET(PROTOCOL_SRC
     ./protocols/eth.c
     ./protocols/arp_parse.c
@@ -224,12 +231,6 @@ set_tests_properties(lms_test_vectors PROPERTIES TIMEOUT 30)
 add_test(NAME mka_test COMMAND netos_test_mka)
 set_tests_properties(mka_test PROPERTIES TIMEOUT 10)
 
-if(STATIC_BUILD)
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
-elseif(DEBUG)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsanitize=address -fsanitize=bounds")
-endif()
-
 add_library(netos_crypto STATIC ${CRYPTO_SRC})
 
 add_executable(netos_pgen ${TOOL_PGEN_SRC})
@@ -282,12 +283,20 @@ add_custom_target(lms_rust ALL
     ${CMAKE_BINARY_DIR}/
     COMMENT "Build Rust based LMS tooling")
 
+add_custom_target(nwos_rust ALL
+    COMMAND ${CARGO_EXECUTABLE} build --manifest-path ${CMAKE_SOURCE_DIR}/rust/nwos/Cargo.toml
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${CMAKE_SOURCE_DIR}/rust/nwos/target/debug/nwos
+    ${CMAKE_BINARY_DIR}/
+    COMMENT "Build Rust based nwos")
+
 set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
     ${CMAKE_SOURCE_DIR}/rust/pcapng/target
     ${CMAKE_SOURCE_DIR}/rust/protocols/target
     ${CMAKE_SOURCE_DIR}/rust/pktdump/target
     ${CMAKE_SOURCE_DIR}/rust/linux_abs/target
-    ${CMAKE_SOURCE_DIR}/rust/lms/target)
+    ${CMAKE_SOURCE_DIR}/rust/lms/target
+    ${CMAKE_SOURCE_DIR}/rust/nwos/target)
 
 #add_test(NAME pcapng_rust_test
 #    COMMAND ${CARGO_EXECUTABLE} test --manifest-path ../rust/pcapng/Cargo.toml)

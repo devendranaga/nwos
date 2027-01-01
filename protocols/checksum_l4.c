@@ -40,11 +40,12 @@ uint16_t netos_generate_checksum_l4_icmp6(uint16_t start_off,
                                           uint8_t *dst_ipaddr)
 {
     netos_checksum_t chksum = {
-        .is_v4 = false,
-        .u.v6.src_ip = src_ipaddr,
-        .u.v6.dst_ip = dst_ipaddr,
-        .len = remaining_len,
-        .protocol = NETOS_PROTOCOL_ICMP6,
+        .buffer         = &pkt_buf->buffer[start_off],
+        .is_v4          = false,
+        .u.v6.src_ip    = src_ipaddr,
+        .u.v6.dst_ip    = dst_ipaddr,
+        .len            = remaining_len,
+        .protocol       = NETOS_PROTOCOL_ICMP6,
     };
 
     uint16_t checksum = netos_l4_checksum(&chksum);

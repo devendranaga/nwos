@@ -68,22 +68,26 @@ static void netos_log_internal(const char *fmt, netos_log_level_t log_level, va_
     char msg[2048];
     int ret;
     time_t now;
-    struct tm *t;
+    struct tm t;
+    struct tm *t1;
     struct timespec tp;
 
     pthread_mutex_lock(&lock);
 
     now = time(0);
-    t = gmtime(&now);
+    t1 = gmtime_r(&now, &t);
+    if (!t1) {
+        memset(&t, 0, sizeof(t)); // all 0s written to the filename
+    }
     clock_gettime(CLOCK_REALTIME, &tp);
 
     ret = snprintf(msg, sizeof(msg), "[%04d-%02d-%02d %02d:%02d:%02d.%04ld <%s>] ",
-                                     t->tm_year + 1900,
-                                     t->tm_mon + 1,
-                                     t->tm_mday,
-                                     t->tm_hour,
-                                     t->tm_min,
-                                     t->tm_sec,
+                                     t.tm_year + 1900,
+                                     t.tm_mon + 1,
+                                     t.tm_mday,
+                                     t.tm_hour,
+                                     t.tm_min,
+                                     t.tm_sec,
                                      (long unsigned int)(tp.tv_nsec / 1000000),
                                      netos_log_level_str(log_level));
 

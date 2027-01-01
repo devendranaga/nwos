@@ -31,21 +31,25 @@ static netos_event_mgr_t evt_mgr;
 static netos_status_t netos_event_mgr_create_file(const char *filename)
 {
     time_t now;
-    struct tm *t;
+    struct tm t;
+    struct tm *t1;
     char filepath[NETOS_EVENT_FILE_NAME_MAX];
 
     now = time(0);
-    t = gmtime(&now);
+    t1 = gmtime_r(&now, &t);
+    if (!t1) {
+        memset(&t, 0, sizeof(t));
+    }
 
     snprintf(filepath, sizeof(filepath),
              "%s_%04d_%02d_%02d_%02d_%02d_%02d.bin",
              filename,
-             t->tm_year + 1900,
-             t->tm_mon + 1,
-             t->tm_mday,
-             t->tm_hour,
-             t->tm_min,
-             t->tm_sec);
+             t.tm_year + 1900,
+             t.tm_mon + 1,
+             t.tm_mday,
+             t.tm_hour,
+             t.tm_min,
+             t.tm_sec);
 
     // try to mmap the entire file so we can
     // only write to RAM instead of file directly.
