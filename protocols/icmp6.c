@@ -84,7 +84,9 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
                         parsed_data->l3.ipv6_hdr.hop_limit,
                         NETOS_PROTOCOL_ICMP6,
                         0);
-    ipv6_h.payload_len = NETOS_ICMP6_HDR_LEN_DEFAULT + NETOS_ICMP6_ECHO_LEN;
+    ipv6_h.payload_len = NETOS_ICMP6_HDR_LEN_DEFAULT +
+                         NETOS_ICMP6_ECHO_LEN +
+                         parsed_data->l4.icmp6_hdr.echo_req.data_len;
     netos_ipv6_encode(&ipv6_h, buf);
 
     NETOS_ICMP6_ECHO_REPLY_DEFAULTS(icmp6_h,
@@ -96,6 +98,8 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
      */
     icmp6_start_off = buf->offset;
     checksum_off = icmp6_start_off + 2;
+    icmp6_h.echo_reply.data = parsed_data->l4.icmp6_hdr.echo_req.data;
+    icmp6_h.echo_reply.data_len = parsed_data->l4.icmp6_hdr.echo_req.data_len;
     netos_icmp6_encode(&icmp6_h, buf);
 
     remaining_len = buf->offset - icmp6_start_off;

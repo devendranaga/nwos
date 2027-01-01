@@ -4,3 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+pcapng-lib = { path = "../pcapng/"}
+protocols = { path = "../protocols/"}
+linux_abs = { path = "../linux_abs/"}
+
