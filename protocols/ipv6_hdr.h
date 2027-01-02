@@ -1,6 +1,8 @@
 #ifndef PROTOCOLS_IPV6_H
 #define PROTOCOLS_IPV6_H
 
+#include <string.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -78,6 +80,18 @@ typedef struct {
     memcpy((__ipv6).src_ipaddr, __src_ipaddr, NETOS_IPV6_ADDR_LEN);\
     memcpy((__ipv6).dst_ipaddr, __dst_ipaddr, NETOS_IPV6_ADDR_LEN);\
 } while (0)
+
+#define NETOS_IPV6_IS_MCAST_ADDR(__ip6addr) ((__ip6addr[0]) == 0xFF)
+
+static inline bool netos_ipv6_is_unspec(uint8_t *ip6addr)
+{
+    const uint8_t unspec[] = {
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0,
+    };
+
+    return memcmp(ip6addr, unspec, NETOS_IPV6_ADDR_LEN) == 0;
+}
 
 /**
  * @brief - Decode IPv6 frame.

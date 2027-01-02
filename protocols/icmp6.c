@@ -62,6 +62,15 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
         return;
     }
 
+    if (netos_ipv6_is_unspec(parsed_data->l3.ipv6_hdr.src_ipaddr) ||
+        netos_ipv6_is_unspec(parsed_data->l3.ipv6_hdr.dst_ipaddr)) {
+        return;
+    }
+
+    if (NETOS_IPV6_IS_MCAST_ADDR(parsed_data->l3.ipv6_hdr.src_ipaddr)) {
+        return;
+    }
+
     buf = netos_buffer_pool_get_buffer(icmp6_ctx->icmp6_pool);
     if (!buf) {
         return;
@@ -98,8 +107,10 @@ static void netos_icmp6_do_reply(netos_icmp6_ctx_t *icmp6_ctx,
      */
     icmp6_start_off = buf->offset;
     checksum_off = icmp6_start_off + 2;
-    icmp6_h.echo_reply.data = parsed_data->l4.icmp6_hdr.echo_req.data;
-    icmp6_h.echo_reply.data_len = parsed_data->l4.icmp6_hdr.echo_req.data_len;
+    if (parsed_data->l4.icmp6_hdr.echo_req.data) {
+        icmp6_h.echo_reply.data = parsed_data->l4.icmp6_hdr.echo_req.data;
+        icmp6_h.echo_reply.data_len = parsed_data->l4.icmp6_hdr.echo_req.data_len;
+    }
     netos_icmp6_encode(&icmp6_h, buf);
 
     remaining_len = buf->offset - icmp6_start_off;
